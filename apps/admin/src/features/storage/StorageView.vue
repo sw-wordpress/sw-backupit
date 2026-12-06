@@ -99,6 +99,10 @@ function summary(tg: StorageTarget): string {
   if (tg.type === 'local') return String(c.path ?? '');
   if (tg.type === 'sftp')
     return `${String(c.username ?? '')}@${String(c.host ?? '')}:${String(c.port ?? 22)}${String(c.root ?? '')}`;
+  if (tg.type === 'ftp') {
+    const scheme = c.encryption === 'none' ? 'ftp' : 'ftps';
+    return `${scheme}://${String(c.username ?? '')}@${String(c.host ?? '')}:${String(c.port ?? 21)}/${String(c.root ?? '').replace(/^\//, '')}`;
+  }
   return `s3://${String(c.bucket ?? '')}/${String(c.prefix ?? '')}`;
 }
 </script>
@@ -157,7 +161,9 @@ function summary(tg: StorageTarget): string {
                     ? 'r_hard_drive'
                     : tg.type === 'sftp'
                       ? 'r_terminal'
-                      : 'r_cloud'
+                      : tg.type === 'ftp'
+                        ? 'r_dns'
+                        : 'r_cloud'
                 "
                 size="18px"
                 aria-hidden="true"

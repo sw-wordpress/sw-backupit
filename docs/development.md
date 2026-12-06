@@ -8,9 +8,11 @@ bin/test-db.sh start                 # private throw-away MariaDB on 127.0.0.1:3
 (cd tests/wp && composer install)    # WordPress test environment (own PHPUnit 9.6, WordPress core downloaded into tests/wp/vendor)
 # optional: S3 mock for the storage tests (moto)
 python3 -m venv /tmp/swbi-moto && /tmp/swbi-moto/bin/pip install 'moto[server]' && bin/test-s3.sh start
+# optional: FTP test servers (FtpStorageTest starts them itself)
+python3 -m venv /tmp/swbi-ftp && /tmp/swbi-ftp/bin/pip install pyftpdlib pyopenssl && export SWBI_TEST_FTP_PYTHON=/tmp/swbi-ftp/bin/python
 ```
-Tests that need a database or S3 mock skip themselves when the service is not reachable. Connection settings:
-`SWBI_TEST_DB_HOST/PORT/USER/PASSWORD`, `SWBI_TEST_S3_PORT`. The WordPress tests use the database `swbi_wp_tests` of the private instance.
+Tests that need a database, S3 mock or FTP server skip themselves when the service is not reachable. Connection settings:
+`SWBI_TEST_DB_HOST/PORT/USER/PASSWORD`, `SWBI_TEST_S3_PORT`, `SWBI_TEST_FTP_PYTHON`. The WordPress tests use the database `swbi_wp_tests` of the private instance.
 
 ## Checks
 ```bash

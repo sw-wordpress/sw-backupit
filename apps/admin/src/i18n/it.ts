@@ -816,8 +816,8 @@ const it: Schema = {
     add: 'Aggiungi destinazione di archiviazione',
     edit: 'Modifica destinazione di archiviazione',
     emptyTitle: 'Nessuna destinazione di archiviazione',
-    emptyText: 'Aggiunga una directory locale, un server SFTP o un bucket S3.',
-    types: { local: 'Locale', sftp: 'SFTP', s3: 'Compatibile con S3' },
+    emptyText: 'Aggiunga una directory locale, un server SFTP o FTP o un bucket S3.',
+    types: { local: 'Locale', sftp: 'SFTP', ftp: 'FTP / FTPS', s3: 'Compatibile con S3' },
     usage: 'Spazio utilizzato',
     usageUnknown: 'non disponibile',
     lastChecked: 'Ultimo controllo',
@@ -840,6 +840,7 @@ const it: Schema = {
       connectionDesc: {
         local: 'Una directory su questo server, idealmente al di fuori della web root.',
         sftp: 'Accesso a un server SFTP.',
+        ftp: 'Accesso a un server FTP, cifrato con FTPS per impostazione predefinita.',
         s3: 'Amazon S3 o un servizio compatibile.',
       },
       credentials: 'Credenziali',
@@ -856,6 +857,19 @@ const it: Schema = {
       allowPrivate: "Consenti l'accesso a reti private",
       allowPrivateWarning:
         'Rischio per la sicurezza: indirizzi come localhost, 127.0.0.1 o 10.x.x.x altrimenti sono bloccati (protezione SSRF). Attivare solo se il servizio è raggiungibile internamente in modo intenzionale.',
+      ftpRootHint: 'Vuoto = directory di accesso; ad es. backups o /backups',
+      encryption: 'Cifratura',
+      encryptionExplicit: 'FTPS – TLS esplicito (consigliato)',
+      encryptionImplicit: 'FTPS – TLS implicito (porta 990)',
+      encryptionNone: 'Nessuna – FTP non cifrato (sconsigliato)',
+      unencryptedTitle: 'Sconsigliato: connessione non cifrata',
+      unencryptedWarning:
+        'Password e backup viaggiano in chiaro e possono essere letti o modificati lungo il percorso. Usi l’FTP non cifrato solo se il server non offre FTPS e attivi la cifratura dei backup.',
+      skipCertificateCheck: 'Salta la verifica del certificato',
+      skipCertificateCheckWarning:
+        'Rischio per la sicurezza: senza verifica del certificato è possibile un attacco man-in-the-middle. Attivi l’opzione solo per un server con certificato autofirmato di cui si fida.',
+      passive: 'Modalità passiva',
+      passiveHint: 'Consigliata. La disattivi solo se il server richiede la modalità attiva.',
       keyPassphrase: 'Passphrase della chiave privata',
       path: 'Directory',
       pathHint: 'Percorso assoluto, ad es. /var/backups/sw-backupit',

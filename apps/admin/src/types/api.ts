@@ -20,7 +20,7 @@ export type JobStatus =
   | 'cancelled';
 export type Severity = 'debug' | 'info' | 'notice' | 'warning' | 'error';
 export type Frequency = 'hourly' | 'daily' | 'weekly' | 'monthly' | 'cron';
-export type StorageType = 'local' | 'sftp' | 's3';
+export type StorageType = 'local' | 'sftp' | 'ftp' | 's3';
 export type Health = 'ok' | 'warning' | 'error';
 export type BackupStatus = 'complete' | 'verified' | 'corrupt';
 export type SuccessPolicy = 'all' | 'any' | 'local_only';
@@ -373,7 +373,7 @@ export interface StorageTarget {
   id: number;
   name: string;
   type: StorageType;
-  /** local: `path`; sftp: `host, port, username, root`; s3: `endpoint, region, bucket, prefix, path_style`. */
+  /** local: `path`; sftp: `host, port, username, root`; ftp: `host, port, username, root, encryption, verify_certificate, passive`; s3: `endpoint, region, bucket, prefix, path_style`. */
   config: StorageConfig;
   credentials_set: boolean;
   immutable: boolean;

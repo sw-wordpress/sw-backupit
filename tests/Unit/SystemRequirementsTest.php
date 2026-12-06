@@ -12,7 +12,7 @@ final class SystemRequirementsTest extends TestCase
 {
     /** Functions shared hosts frequently put into `disable_functions`. */
     private const COMMONLY_DISABLED = [
-        'chmod', 'chown', 'disk_free_space', 'disk_total_space', 'error_log', 'escapeshellarg', 'escapeshellcmd', 'exec',
+        'chmod', 'chown', 'curl_exec', 'curl_multi_exec', 'disk_free_space', 'disk_total_space', 'error_log', 'escapeshellarg', 'escapeshellcmd', 'exec',
         'flock', 'fsockopen', 'fsync', 'getenv', 'getmypid', 'gzopen', 'hash_file', 'highlight_file', 'ignore_user_abort',
         'ini_set', 'link', 'mail', 'memory_get_usage', 'parse_ini_file', 'passthru', 'pcntl_fork', 'pfsockopen', 'php_uname',
         'phpinfo', 'popen', 'posix_getpid', 'proc_open', 'putenv', 'readlink', 'realpath', 'register_shutdown_function',

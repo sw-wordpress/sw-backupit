@@ -36,7 +36,7 @@ administrator role receives them (also after schema updates), and `swbi_download
 * `JobStatus`: `pending | preparing | scanning | exporting | archiving | encrypting | uploading | verifying | completed | paused | retry_waiting | failed | cancelled`
 * `Severity`: `debug | info | notice | warning | error`
 * `Frequency`: `hourly | daily | weekly | monthly | cron`
-* `StorageType`: `local | sftp | s3`
+* `StorageType`: `local | sftp | ftp | s3`
 * `Health`: `ok | warning | error`
 
 ## Resources
@@ -144,14 +144,14 @@ Job:
 ### Storage targets – `GET|POST /storage-targets`, `GET|PUT|DELETE /storage-targets/{id}`, `POST /storage-targets/{id}/test`, `GET /storage-targets/{id}/discover`, `POST /storage-targets/{id}/import`
 ```json
 {
-  "id": 1, "name": "Local", "type": "local|sftp|s3",
+  "id": 1, "name": "Local", "type": "local|sftp|ftp|s3",
   "config": { "path": "…" } ,
   "credentials_set": true,
   "immutable": false, "retention": null,
   "status": "ok", "usage_bytes": 123, "last_checked_at": "…", "message": ""
 }
 ```
-`config` for `sftp`: `host, port, username, root`; `s3`: `endpoint, region, bucket, prefix, path_style`. Secret fields (`password`, `private_key`, `secret_key`, `access_key`) are **write-only** (sent in `credentials`, never returned; `credentials_set` indicates presence).
+`config` for `sftp`: `host, port, username, root`; `ftp`: `host, port, username, root, encryption, verify_certificate, passive`; `s3`: `endpoint, region, bucket, prefix, path_style`. Secret fields (`password`, `private_key`, `secret_key`, `access_key`) are **write-only** (sent in `credentials`, never returned; `credentials_set` indicates presence).
 `POST …/test` → `{ "ok": true, "message": "…", "latency_ms": 42 }`.
 
 ### Settings – `GET|PUT /settings`
@@ -210,8 +210,8 @@ Creating or updating an enabled schedule requires `swbi_run` in addition to `swb
 * Backup `status`: `complete | verified | corrupt`.
 
 ## Storage targets
-Config keys: `local`: `path`; `sftp`: `host, port, username, root, host_fingerprint, trust_unknown_host, allow_private_network, timeout`; `s3`: `endpoint, region, bucket, prefix, path_style, allow_private_network`. Credentials (write-only): `sftp`: `password, private_key, passphrase`; `s3`: `access_key, secret_key`. Updating without `credentials` keeps the stored secrets.
-Changing a credentialed SFTP target's host, port, username or host-key settings requires a password or private key in the request. Only the new credentials are stored for the changed connection. Changing the storage type discards credentials from the previous type.
+Config keys: `local`: `path`; `sftp`: `host, port, username, root, host_fingerprint, trust_unknown_host, allow_private_network, timeout`; `ftp`: `host, port, username, root, encryption (explicit|implicit|none, default explicit), verify_certificate (default true), passive (default true), allow_private_network, timeout (1-300)`; `s3`: `endpoint, region, bucket, prefix, path_style, allow_private_network`. Credentials (write-only): `sftp`: `password, private_key, passphrase`; `ftp`: `password`; `s3`: `access_key, secret_key`. Updating without `credentials` keeps the stored secrets.
+Changing a credentialed SFTP target's host, port, username or host-key settings requires a password or private key in the request. Likewise, changing an FTP target's host, port, username, `encryption` or `verify_certificate` requires a `password`. Only the new credentials are stored for the changed connection. Changing the storage type discards credentials from the previous type.
 
 * `GET …/{id}/discover` → list envelope of `{ backup_id, created_at, size_bytes, type, profile_name, already_imported, error }`.
 * `POST …/{id}/import` body `{ "backup_ids": [uuid…], "download": false }` → `{ "imported": n }` (registers backups in the catalog; with `download` the data is fetched into the local staging area).

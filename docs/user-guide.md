@@ -37,7 +37,8 @@ schedules run every real hour.
 
 ## Storage targets
 Add targets under *Storage targets*: **local directory**, **SFTP** (set the host key fingerprint; accepting an unknown host is an explicit, warned
-option) or **S3-compatible object storage** (endpoint, bucket, region, path style). Credentials are write-only and stored encrypted. Private or
+option), **FTP/FTPS** (explicit TLS with certificate check by default; plain FTP and skipping the certificate check are
+warned options; needs the PHP extension curl) or **S3-compatible object storage** (endpoint, bucket, region, path style). Credentials are write-only and stored encrypted. Private or
 loopback addresses are refused unless you tick the private-network option (SSRF protection). *Test connection* writes, reads and deletes a probe file.
 A backup is uploaded to every target of its profile (manifest last), verified remotely and counts as successful according to the profile's
 success policy (*all targets*, *at least one*, *local only*). A failing target never harms the verified copies on other targets.

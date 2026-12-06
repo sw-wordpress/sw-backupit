@@ -814,8 +814,8 @@ const de = {
     add: 'Speicherziel hinzufügen',
     edit: 'Speicherziel bearbeiten',
     emptyTitle: 'Keine Speicherziele',
-    emptyText: 'Lege ein lokales Verzeichnis, einen SFTP-Server oder einen S3-Bucket an.',
-    types: { local: 'Lokal', sftp: 'SFTP', s3: 'S3-kompatibel' },
+    emptyText: 'Lege ein lokales Verzeichnis, einen SFTP- oder FTP-Server oder einen S3-Bucket an.',
+    types: { local: 'Lokal', sftp: 'SFTP', ftp: 'FTP / FTPS', s3: 'S3-kompatibel' },
     usage: 'Belegter Speicher',
     usageUnknown: 'nicht verfügbar',
     lastChecked: 'Zuletzt geprüft',
@@ -838,6 +838,7 @@ const de = {
       connectionDesc: {
         local: 'Verzeichnis auf diesem Server. Idealerweise außerhalb des Web-Roots.',
         sftp: 'Zugang zu einem SFTP-Server.',
+        ftp: 'Zugang zu einem FTP-Server, standardmäßig mit FTPS verschlüsselt.',
         s3: 'Amazon S3 oder ein kompatibler Dienst.',
       },
       credentials: 'Zugangsdaten',
@@ -854,6 +855,19 @@ const de = {
       allowPrivate: 'Zugriff auf private Netzwerke erlauben',
       allowPrivateWarning:
         'Sicherheitsrisiko: Adressen wie localhost, 127.0.0.1 oder 10.x.x.x sind sonst gesperrt (SSRF-Schutz). Aktiviere dies nur, wenn der Dienst bewusst intern erreichbar sein soll.',
+      ftpRootHint: 'Leer = Anmeldeverzeichnis; z. B. backups oder /backups',
+      encryption: 'Verschlüsselung',
+      encryptionExplicit: 'FTPS – explizites TLS (empfohlen)',
+      encryptionImplicit: 'FTPS – implizites TLS (Port 990)',
+      encryptionNone: 'Keine – unverschlüsseltes FTP (nicht empfohlen)',
+      unencryptedTitle: 'Nicht empfohlen: unverschlüsselte Verbindung',
+      unencryptedWarning:
+        'Passwort und Backups werden unverschlüsselt übertragen und können unterwegs mitgelesen oder verändert werden. Nutze unverschlüsseltes FTP nur, wenn der Server kein FTPS anbietet, und aktiviere die Backup-Verschlüsselung.',
+      skipCertificateCheck: 'Zertifikatsprüfung überspringen',
+      skipCertificateCheckWarning:
+        'Sicherheitsrisiko: Ohne Zertifikatsprüfung ist ein Man-in-the-Middle-Angriff möglich. Nur für einen Server mit selbstsigniertem Zertifikat aktivieren, dem du vertraust.',
+      passive: 'Passiver Modus',
+      passiveHint: 'Empfohlen. Nur ausschalten, wenn der Server den aktiven Modus verlangt.',
       keyPassphrase: 'Passphrase des privaten Schlüssels',
       path: 'Verzeichnis',
       pathHint: 'Absoluter Pfad, z. B. /var/backups/sw-backupit',

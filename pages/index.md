@@ -4,7 +4,7 @@ SW-BackupIt backs up WordPress files and MySQL/MariaDB databases. Backups are ma
 
 - [Getting started](./getting-started.md): requirements, installation and the first verified backup.
 - [Profiles and schedules](./profiles-and-schedules.md): full, files-only, database-only, incremental and differential backups, scope, retention and automatic execution.
-- [Storage and encryption](./storage-and-encryption.md): local directories, SFTP, S3-compatible targets and optional backup encryption.
+- [Storage and encryption](./storage-and-encryption.md): local directories, SFTP, FTP/FTPS, S3-compatible targets and optional backup encryption.
 - [Backups and restore](./backups-and-restore.md): browse and compare files, copy/move backups, download recovery packages, test restores and migrate a site.
 - [Settings and troubleshooting](./settings-and-troubleshooting.md): staging, cron, notifications, update backups, logs and common failures.
 - [Changelog](./Changelog.md): user-facing documentation changes and existing release history.

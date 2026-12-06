@@ -9,7 +9,7 @@ use SWBackupIt\Core\Exception\ConfigurationException;
 /** Configured storage destination. Credentials are runtime only and never serialised or logged. */
 final readonly class StorageTarget
 {
-    public const TYPES = ['local', 'sftp', 's3'];
+    public const TYPES = ['local', 'sftp', 'ftp', 's3'];
 
     /**
      * @param array<string, mixed> $config      Non-secret settings.

@@ -18,7 +18,7 @@ Restores run in a standalone application that works even when WordPress itself i
 
 - **Resumable backups** — Large sites are backed up in short steps that continue after interruptions, also on shared hosting.
 - **Full, incremental and differential** — Profiles decide what is backed up, how often and how long it is kept.
-- **Several storage targets** — Local directory, [SFTP](https://en.wikipedia.org/wiki/SSH_File_Transfer_Protocol) and [S3](https://en.wikipedia.org/wiki/Amazon_S3)-compatible storage, each copy verified.
+- **Several storage targets** — Local directory, [SFTP](https://en.wikipedia.org/wiki/SSH_File_Transfer_Protocol), [FTP/FTPS](https://en.wikipedia.org/wiki/FTPS) and [S3](https://en.wikipedia.org/wiki/Amazon_S3)-compatible storage, each copy verified.
 - **Encryption** — Optional client-side encryption with [libsodium](https://en.wikipedia.org/wiki/NaCl_(software)) before a backup leaves the server.
 - **Standalone restore** — Web wizard or command line, with selective restore and domain migration.
 - **Restore tests and audit log** — Backups are checked regularly; downloads, deletions and restores are logged.

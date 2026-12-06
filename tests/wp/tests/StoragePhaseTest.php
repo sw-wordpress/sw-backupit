@@ -121,6 +121,32 @@ class StoragePhaseTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $repo->find( $id )->credentials );
 	}
 
+	public function test_ftp_password_stays_with_server_login_and_transport_security(): void {
+		$config  = array( 'host' => '192.0.2.21', 'username' => 'fixture', 'root' => 'backups' );
+		$created = $this->request( 'POST', '/storage-targets', array( 'name' => 'FTP fixture', 'type' => 'ftp', 'config' => $config, 'credentials' => array( 'password' => 'fixture-password', 'private_key' => 'ignored' ) ) );
+		$this->assertSame( 201, $created->get_status() );
+		$id    = (int) $created->get_data()['id'];
+		$route = '/storage-targets/' . $id;
+		$repo  = Services::instance()->storage_targets();
+		$this->assertSame( array( 'password' => 'fixture-password' ), $repo->find( $id )->credentials );
+		$this->assertStringNotContainsString( 'fixture-password', (string) wp_json_encode( $created->get_data() ) );
+
+		// Port 21 and explicit TLS with certificate check are the defaults: stating them changes nothing.
+		$same = array_replace( $config, array( 'root' => '/other', 'port' => 21, 'encryption' => 'explicit', 'verify_certificate' => true, 'passive' => false, 'timeout' => 60 ) );
+		$this->assertSame( 200, $this->request( 'PUT', $route, array( 'config' => $same ) )->get_status() );
+		$this->assertSame( 'fixture-password', $repo->find( $id )->credentials['password'] );
+
+		foreach ( array( 'host' => '192.0.2.22', 'port' => 2121, 'username' => 'other', 'encryption' => 'none', 'verify_certificate' => false ) as $field => $value ) {
+			$changed = array_replace( $same, array( $field => $value ) );
+			$this->assertSame( 400, $this->request( 'PUT', $route, array( 'config' => $changed ) )->get_status(), $field );
+			$this->assertSame( $same, $repo->find( $id )->config );
+		}
+		$plain = array_replace( $same, array( 'encryption' => 'none' ) );
+		$this->assertSame( 200, $this->request( 'PUT', $route, array( 'config' => $plain, 'credentials' => array( 'password' => 'new-password' ) ) )->get_status() );
+		$this->assertSame( array( 'password' => 'new-password' ), $repo->find( $id )->credentials );
+		$this->assertSame( 400, $this->request( 'PUT', $route, array( 'config' => array_replace( $plain, array( 'encryption' => 'tls' ) ) ) )->get_status() );
+	}
+
 	public function test_subscribers_cannot_manage_storage_or_keys(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
 		$this->assertSame( 403, $this->request( 'POST', '/storage-targets', array( 'name' => 'x', 'type' => 'local', 'config' => array( 'path' => $this->remote ) ) )->get_status() );

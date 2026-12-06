@@ -31,7 +31,8 @@
     "suggest": {
         "ext-sodium": "Required for backup encryption.",
         "league/flysystem-aws-s3-v3": "S3-compatible storage targets.",
-        "league/flysystem-sftp-v3": "SFTP storage targets."
+        "league/flysystem-sftp-v3": "SFTP storage targets.",
+        "ext-curl": "FTP/FTPS storage targets."
     },
     "autoload": {
         "psr-4": {

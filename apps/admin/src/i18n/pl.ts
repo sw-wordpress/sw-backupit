@@ -810,8 +810,8 @@ const pl: Schema = {
     add: 'Dodaj miejsce docelowe',
     edit: 'Edytuj miejsce docelowe',
     emptyTitle: 'Brak miejsc docelowych',
-    emptyText: 'Dodaj katalog lokalny, serwer SFTP lub bucket S3.',
-    types: { local: 'Lokalne', sftp: 'SFTP', s3: 'Zgodne z S3' },
+    emptyText: 'Dodaj katalog lokalny, serwer SFTP lub FTP albo bucket S3.',
+    types: { local: 'Lokalne', sftp: 'SFTP', ftp: 'FTP / FTPS', s3: 'Zgodne z S3' },
     usage: 'Zajęte miejsce',
     usageUnknown: 'niedostępne',
     lastChecked: 'Ostatnio sprawdzono',
@@ -834,6 +834,7 @@ const pl: Schema = {
       connectionDesc: {
         local: 'Katalog na tym serwerze, najlepiej poza katalogiem głównym serwera WWW.',
         sftp: 'Dostęp do serwera SFTP.',
+        ftp: 'Dostęp do serwera FTP, domyślnie szyfrowany przez FTPS.',
         s3: 'Amazon S3 lub zgodna usługa.',
       },
       credentials: 'Dane dostępowe',
@@ -850,6 +851,19 @@ const pl: Schema = {
       allowPrivate: 'Zezwól na dostęp do sieci prywatnych',
       allowPrivateWarning:
         'Ryzyko bezpieczeństwa: adresy takie jak localhost, 127.0.0.1 lub 10.x.x.x są w przeciwnym razie blokowane (ochrona przed SSRF). Włącz tylko, jeśli usługa jest celowo dostępna wewnętrznie.',
+      ftpRootHint: 'Puste = katalog logowania; np. backups lub /backups',
+      encryption: 'Szyfrowanie',
+      encryptionExplicit: 'FTPS – jawny TLS (zalecane)',
+      encryptionImplicit: 'FTPS – niejawny TLS (port 990)',
+      encryptionNone: 'Brak – nieszyfrowane FTP (niezalecane)',
+      unencryptedTitle: 'Niezalecane: połączenie nieszyfrowane',
+      unencryptedWarning:
+        'Hasło i kopie zapasowe są przesyłane bez szyfrowania i mogą zostać odczytane lub zmienione po drodze. Używaj nieszyfrowanego FTP tylko wtedy, gdy serwer nie oferuje FTPS, i włącz szyfrowanie kopii zapasowych.',
+      skipCertificateCheck: 'Pomiń sprawdzanie certyfikatu',
+      skipCertificateCheckWarning:
+        'Ryzyko bezpieczeństwa: bez sprawdzania certyfikatu możliwy jest atak man-in-the-middle. Włącz tylko dla serwera z certyfikatem samopodpisanym, któremu ufasz.',
+      passive: 'Tryb pasywny',
+      passiveHint: 'Zalecane. Wyłącz tylko, gdy serwer wymaga trybu aktywnego.',
       keyPassphrase: 'Hasło klucza prywatnego',
       path: 'Katalog',
       pathHint: 'Ścieżka bezwzględna, np. /var/backups/sw-backupit',

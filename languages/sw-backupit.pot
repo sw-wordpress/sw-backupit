@@ -17,74 +17,74 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: packages/restore/src/Web/EnvironmentCheck.php:32
+#: packages/restore/src/Web/EnvironmentCheck.php:34
 msgid "PHP version"
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:37
+#: packages/restore/src/Web/EnvironmentCheck.php:39
 #: packages/wordpress/src/Rest/HealthController.php:55
 msgid "Available"
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:37
+#: packages/restore/src/Web/EnvironmentCheck.php:39
 msgid "Missing"
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:37
+#: packages/restore/src/Web/EnvironmentCheck.php:39
 #, php-format
 msgid "PHP extension %s"
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:43
+#: packages/restore/src/Web/EnvironmentCheck.php:45
 msgid "Target directory writable"
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:47
 #: packages/restore/src/Web/EnvironmentCheck.php:49
+#: packages/restore/src/Web/EnvironmentCheck.php:52
 #: packages/wordpress/src/Rest/HealthController.php:75
 msgid "Free disk space"
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:47
+#: packages/restore/src/Web/EnvironmentCheck.php:49
 msgid "The host does not report the free disk space."
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:49
+#: packages/restore/src/Web/EnvironmentCheck.php:51
 #, php-format
 msgid "%1$s free, about %2$s needed"
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:52
+#: packages/restore/src/Web/EnvironmentCheck.php:55
 msgid "The target has no wp-config.php yet; the restored one receives the new database settings."
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:52
+#: packages/restore/src/Web/EnvironmentCheck.php:55
 msgid "wp-config.php"
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:80
+#: packages/restore/src/Web/EnvironmentCheck.php:83
 msgid "Database connection"
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:90
+#: packages/restore/src/Web/EnvironmentCheck.php:94
 msgid "Cannot connect with these settings. Check host, port, database name, user and password."
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:98
+#: packages/restore/src/Web/EnvironmentCheck.php:102
 msgid "Creating, writing and dropping tables works."
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:98
-#: packages/restore/src/Web/EnvironmentCheck.php:100
-#: packages/restore/src/Web/EnvironmentCheck.php:105
+#: packages/restore/src/Web/EnvironmentCheck.php:102
+#: packages/restore/src/Web/EnvironmentCheck.php:104
+#: packages/restore/src/Web/EnvironmentCheck.php:109
 msgid "Database permissions"
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:100
+#: packages/restore/src/Web/EnvironmentCheck.php:104
 msgid "The user may not create or write tables in this database."
 msgstr ""
 
-#: packages/restore/src/Web/EnvironmentCheck.php:105
+#: packages/restore/src/Web/EnvironmentCheck.php:109
 msgid "The user may not drop tables in this database."
 msgstr ""
 
@@ -188,7 +188,7 @@ msgid "The backups are extracted into a protected working directory. Nothing of 
 msgstr ""
 
 #: packages/restore/src/Web/View.php:116 packages/restore/src/Web/View.php:142
-#: packages/restore/src/Web/View.php:239
+#: packages/restore/src/Web/View.php:241
 msgid "Back"
 msgstr ""
 
@@ -301,7 +301,7 @@ msgstr ""
 msgid "Only these paths (optional, one per line)"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:207 packages/restore/src/Web/View.php:241
+#: packages/restore/src/Web/View.php:207 packages/restore/src/Web/View.php:243
 msgid "Database"
 msgstr ""
 
@@ -373,107 +373,107 @@ msgstr ""
 msgid "Restore settings"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:231
+#: packages/restore/src/Web/View.php:233
 msgid "Back to the settings"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:231
+#: packages/restore/src/Web/View.php:233
 msgid "Environment check failed"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:231
+#: packages/restore/src/Web/View.php:233
 msgid "The target is not ready for the restore. Nothing was changed. Fix the marked points and check again."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:239
+#: packages/restore/src/Web/View.php:241
 msgid "Backup check failed"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:239
+#: packages/restore/src/Web/View.php:241
 msgid "The backup did not pass verification. Nothing was changed."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:241
+#: packages/restore/src/Web/View.php:243
 msgid "Target"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:241
+#: packages/restore/src/Web/View.php:243
 msgid "The backup passed verification."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:242
+#: packages/restore/src/Web/View.php:244
 msgid "not restored"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:246
+#: packages/restore/src/Web/View.php:248
 msgid "Comparison with the target directory"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:246
+#: packages/restore/src/Web/View.php:248
 msgid "Modified locally"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:246
+#: packages/restore/src/Web/View.php:248
 msgid "Only in backup"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:247
+#: packages/restore/src/Web/View.php:249
 msgid "Identical"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:247
+#: packages/restore/src/Web/View.php:249
 msgid "Not comparable"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:247
+#: packages/restore/src/Web/View.php:249
 msgid "Only local"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:254
+#: packages/restore/src/Web/View.php:256
 msgid "Migration"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:256
+#: packages/restore/src/Web/View.php:258
 msgid "Cancel"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:256
+#: packages/restore/src/Web/View.php:258
 msgid "Start restore"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:258
+#: packages/restore/src/Web/View.php:260
 msgid "Ready to restore"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:266
+#: packages/restore/src/Web/View.php:268
 msgid "Starting…"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:267
+#: packages/restore/src/Web/View.php:269
 msgid "Lock and remove the restore application"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:269
+#: packages/restore/src/Web/View.php:271
 msgid "Phase"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:269
+#: packages/restore/src/Web/View.php:271
 msgid "Restoring…"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:269
+#: packages/restore/src/Web/View.php:271
 msgid "files restored"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:270
+#: packages/restore/src/Web/View.php:272
 msgid "The restore FAILED. It can be resumed: reload this page to continue."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:270
+#: packages/restore/src/Web/View.php:272
 msgid "The restore completed successfully."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:271
+#: packages/restore/src/Web/View.php:273
 msgid "Connection lost. Reload this page to resume the restore."
 msgstr ""
 
@@ -498,28 +498,27 @@ msgstr ""
 msgid "You were signed out."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:239
+#: packages/restore/src/Web/WebApp.php:240
 msgid "No restore is running."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:287
+#: packages/restore/src/Web/WebApp.php:288
 msgid "Delete the recovery packages (ZIP) from the web directory now: they contain the complete website including the database."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:289
 #: packages/restore/src/Web/WebApp.php:290
 msgid "Restore finished"
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:289
+#: packages/restore/src/Web/WebApp.php:291
 msgid "The restore completed. The restore application is now locked and its files were removed."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:290
+#: packages/restore/src/Web/WebApp.php:292
 msgid "The restore completed. The restore application is now locked. Please delete the restore directory from your server manually."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:405
+#: packages/restore/src/Web/WebApp.php:407
 msgid "No archive is being extracted."
 msgstr ""
 
@@ -557,12 +556,16 @@ msgstr ""
 msgid "%s (copy)"
 msgstr ""
 
-#: packages/wordpress/src/Repository/StorageTargetRepository.php:85
+#: packages/wordpress/src/Repository/StorageTargetRepository.php:87
 msgid "The directory is inside the web root, where backups could be downloaded by anyone. Choose a directory outside the web root."
 msgstr ""
 
-#: packages/wordpress/src/Repository/StorageTargetRepository.php:99
+#: packages/wordpress/src/Repository/StorageTargetRepository.php:101
 msgid "Enter the password or private key again when changing the SFTP server or login settings."
+msgstr ""
+
+#: packages/wordpress/src/Repository/StorageTargetRepository.php:108
+msgid "Enter the password again when changing the FTP server, login or encryption settings."
 msgstr ""
 
 #. translators: 1: storage target name, 2: number of days
@@ -646,7 +649,7 @@ msgstr ""
 #: packages/wordpress/src/Rest/BaseController.php:113
 #: packages/wordpress/src/Rest/JobsController.php:144
 #: packages/wordpress/src/Rest/JobsController.php:155
-#: packages/wordpress/src/Support/CoreMessages.php:130
+#: packages/wordpress/src/Support/CoreMessages.php:131
 msgid "Job not found."
 msgstr ""
 
@@ -732,7 +735,7 @@ msgstr ""
 
 #: packages/wordpress/src/Rest/ProfilesController.php:189
 #: packages/wordpress/src/Runner/TransferService.php:83
-#: packages/wordpress/src/Support/CoreMessages.php:217
+#: packages/wordpress/src/Support/CoreMessages.php:224
 msgid "The storage target does not exist."
 msgstr ""
 
@@ -903,7 +906,7 @@ msgid "The update was stopped because the backup before the update failed."
 msgstr ""
 
 #: packages/wordpress/src/Runner/RecoveryPackage.php:45
-#: packages/wordpress/src/Support/CoreMessages.php:123
+#: packages/wordpress/src/Support/CoreMessages.php:124
 msgid "Invalid backup id."
 msgstr ""
 
@@ -1338,530 +1341,562 @@ msgid "External paths must be absolute and free of traversal."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:116
-msgid "File contains invalid JSON."
+msgid "FTP storage needs the PHP extension curl."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:117
-msgid "File does not contain a JSON object."
+msgid "File contains invalid JSON."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:118
-msgid "File index and archive volumes are inconsistent."
+msgid "File does not contain a JSON object."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:119
-msgid "File index entry count differs from the inventory."
+msgid "File index and archive volumes are inconsistent."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:120
-msgid "File index references a missing volume."
+msgid "File index entry count differs from the inventory."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:121
-msgid "Files and database restored into the isolated environment."
+msgid "File index references a missing volume."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:122
+msgid "Files and database restored into the isolated environment."
+msgstr ""
+
+#: packages/wordpress/src/Support/CoreMessages.php:123
 msgid "Finishing the archive volume failed."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:124
+#: packages/wordpress/src/Support/CoreMessages.php:125
 msgid "Invalid database charset."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:125
+#: packages/wordpress/src/Support/CoreMessages.php:126
 msgid "Invalid database name."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:126
+#: packages/wordpress/src/Support/CoreMessages.php:127
 msgid "Invalid job state transition."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:127
+#: packages/wordpress/src/Support/CoreMessages.php:128
 msgid "Invalid relative path in profile."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:128
+#: packages/wordpress/src/Support/CoreMessages.php:129
 msgid "Invalid table prefix."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:129
+#: packages/wordpress/src/Support/CoreMessages.php:130
 msgid "Job already exists."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:131
+#: packages/wordpress/src/Support/CoreMessages.php:132
 msgid "Manifest contains an invalid database part entry."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:132
+#: packages/wordpress/src/Support/CoreMessages.php:133
 msgid "Manifest contains an invalid volume entry."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:133
+#: packages/wordpress/src/Support/CoreMessages.php:134
 msgid "Manifest database section is invalid."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:134
+#: packages/wordpress/src/Support/CoreMessages.php:135
 msgid "Manifest file index description is invalid."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:135
+#: packages/wordpress/src/Support/CoreMessages.php:136
 msgid "Manifest has an invalid backup id."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:136
+#: packages/wordpress/src/Support/CoreMessages.php:137
 msgid "Manifest has an invalid backup type."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:137
+#: packages/wordpress/src/Support/CoreMessages.php:138
 msgid "Manifest has an invalid creation date."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:138
+#: packages/wordpress/src/Support/CoreMessages.php:139
 msgid "Manifest has no valid format version."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:139
+#: packages/wordpress/src/Support/CoreMessages.php:140
 msgid "Manifest is unreadable."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:140
+#: packages/wordpress/src/Support/CoreMessages.php:141
 msgid "Memory limit must be at least 16 MB."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:141
+#: packages/wordpress/src/Support/CoreMessages.php:142
 msgid "No account with CREATE DATABASE privilege available."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:142
+#: packages/wordpress/src/Support/CoreMessages.php:143
 msgid "No database connection configured."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:143
+#: packages/wordpress/src/Support/CoreMessages.php:144
 msgid "No storage manager is configured."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:144
+#: packages/wordpress/src/Support/CoreMessages.php:145
 msgid "Not a sw-backupit manifest."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:145
+#: packages/wordpress/src/Support/CoreMessages.php:146
 msgid "Not an sw-backupit encrypted file."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:146
+#: packages/wordpress/src/Support/CoreMessages.php:147
 msgid "Not enough free disk space in the staging directory."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:147
+#: packages/wordpress/src/Support/CoreMessages.php:148
 msgid "Object lock needs mode GOVERNANCE or COMPLIANCE and 1-3650 retention days."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:148
+#: packages/wordpress/src/Support/CoreMessages.php:149
 msgid "Only before_* events may use the blocking failure policy."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:149
+#: packages/wordpress/src/Support/CoreMessages.php:150
 msgid "Paths outside the WordPress directory are not supported yet (planned for a later release)."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:150
+#: packages/wordpress/src/Support/CoreMessages.php:151
 msgid "Primary key paging does not advance."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:151
+#: packages/wordpress/src/Support/CoreMessages.php:152
 msgid "Profile name must not be empty."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:152
+#: packages/wordpress/src/Support/CoreMessages.php:153
 msgid "Query failed."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:153
+#: packages/wordpress/src/Support/CoreMessages.php:154
 msgid "Reading the archive entry failed."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:154
+#: packages/wordpress/src/Support/CoreMessages.php:155
 msgid "Refusing to replace a non-regular file."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:155
+#: packages/wordpress/src/Support/CoreMessages.php:156
 msgid "Refusing to restore into the filesystem root."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:156
+#: packages/wordpress/src/Support/CoreMessages.php:157
 msgid "Refusing to write through a symlink."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:157
+#: packages/wordpress/src/Support/CoreMessages.php:158
 msgid "Relative paths must not contain traversal segments."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:158
+#: packages/wordpress/src/Support/CoreMessages.php:159
 msgid "Remote verification failed; uploading again."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:159
+#: packages/wordpress/src/Support/CoreMessages.php:160
 msgid "Required PHP extension 'pdo_mysql' is missing."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:160
+#: packages/wordpress/src/Support/CoreMessages.php:161
 msgid "Required PHP extension 'zip' is missing."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:161
+#: packages/wordpress/src/Support/CoreMessages.php:162
 msgid "Restore exceeded the configured total size limit."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:162
+#: packages/wordpress/src/Support/CoreMessages.php:163
 msgid "Restored file size differs from the index."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:163
+#: packages/wordpress/src/Support/CoreMessages.php:164
 msgid "Run the preflight check first; the backup must verify successfully."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:164
+#: packages/wordpress/src/Support/CoreMessages.php:165
 msgid "Set the SFTP host key fingerprint (or explicitly accept the risk of an unverified host)."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:165
+#: packages/wordpress/src/Support/CoreMessages.php:166
 msgid "Some database objects could not be created (unresolved dependencies)."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:166
+#: packages/wordpress/src/Support/CoreMessages.php:167
 msgid "Some database settings in wp-config.php are not plain values and were NOT updated. Check them before using the site:"
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:167
+#: packages/wordpress/src/Support/CoreMessages.php:168
 msgid "Storage targets must not be serialized."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:168
+#: packages/wordpress/src/Support/CoreMessages.php:169
 msgid "Suspicious compression ratio, refusing to extract."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:169
+#: packages/wordpress/src/Support/CoreMessages.php:170
 msgid "Symbolic links from the backup were not recreated (security policy). Recreate them manually if needed:"
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:170
+#: packages/wordpress/src/Support/CoreMessages.php:171
 msgid "Target root does not exist."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:171
+#: packages/wordpress/src/Support/CoreMessages.php:172
 msgid "Temporary database error during export."
 msgstr ""
 
-#: packages/wordpress/src/Support/CoreMessages.php:172
-msgid "The PHP extension zip is required."
-msgstr ""
-
 #: packages/wordpress/src/Support/CoreMessages.php:173
-msgid "The PHP sodium extension is required for encryption."
+msgid "The FTP base directory must be a path without \"..\"."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:174
-msgid "The SFTP root must be an absolute path without \"..\"."
+msgid "The FTP encryption must be explicit, implicit or none."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:175
-msgid "The WordPress directory is not readable."
+msgid "The FTP timeout must be between 1 and 300 seconds."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:176
-msgid "The WordPress options table is readable (siteurl present)."
+msgid "The FTP user name is required."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:177
-msgid "The archive cannot be opened."
+msgid "The PHP extension zip is required."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:178
-msgid "The archive contains a symbolic link."
+msgid "The PHP sodium extension is required for encryption."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:179
-msgid "The archive is not an sw-backupit recovery package."
+msgid "The SFTP root must be an absolute path without \"..\"."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:180
-msgid "The archive was not found next to the restore script."
+msgid "The WordPress directory is not readable."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:181
-msgid "The backup contains more entries than the configured limit."
+msgid "The WordPress options table is readable (siteurl present)."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:182
-msgid "The backup exceeds the configured restore size limit."
+msgid "The archive cannot be opened."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:183
-msgid "The backup has no source to copy from."
+msgid "The archive contains a symbolic link."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:184
-msgid "The backup was not found in the configured backups directory."
+msgid "The archive is not an sw-backupit recovery package."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:185
-msgid "The backups directory does not exist."
+msgid "The archive was not found next to the restore script."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:186
-msgid "The base backup is encrypted but no key store is available."
+msgid "The backup contains more entries than the configured limit."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:187
-msgid "The bucket name is invalid."
+msgid "The backup exceeds the configured restore size limit."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:188
-msgid "The encrypted file failed the decryption round trip."
+msgid "The backup has no source to copy from."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:189
-msgid "The encrypted file is corrupt (invalid chunk length)."
+msgid "The backup was not found in the configured backups directory."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:190
-msgid "The encrypted file is truncated."
+msgid "The backups directory does not exist."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:191
-msgid "The endpoint URL is invalid."
+msgid "The base backup is encrypted but no key store is available."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:192
-msgid "The endpoint must use http or https."
+msgid "The bucket name is invalid."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:193
-msgid "The endpoint points to a private or reserved network address."
+msgid "The directory cannot be created."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:194
-msgid "The file changed while it was being uploaded."
+msgid "The encrypted file failed the decryption round trip."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:195
-msgid "The file index references an invalid backup id."
+msgid "The encrypted file is corrupt (invalid chunk length)."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:196
-msgid "The file was encrypted with a raw key but a passphrase was supplied."
+msgid "The encrypted file is truncated."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:197
-msgid "The host name could not be resolved."
+msgid "The endpoint URL is invalid."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:198
-msgid "The host name is invalid."
+msgid "The endpoint must use http or https."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:199
-msgid "The job lease was lost to another worker."
+msgid "The endpoint points to a private or reserved network address."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:200
-msgid "The key derivation parameters are out of the accepted range."
+msgid "The file changed while it was being uploaded."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:201
-msgid "The key id must be 1-64 characters of A-Z a-z 0-9 . _ -"
+msgid "The file index references an invalid backup id."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:202
-msgid "The local file changed while it was being uploaded."
+msgid "The file was encrypted with a raw key but a passphrase was supplied."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:203
-msgid "The local file to upload does not exist."
+msgid "The host name could not be resolved."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:204
-msgid "The local storage directory cannot be created."
+msgid "The host name is invalid."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:205
-msgid "The manifest could not be verified on the destination."
+msgid "The job lease was lost to another worker."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:206
-msgid "The manifest does not belong to the backup."
+msgid "The key derivation parameters are out of the accepted range."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:207
-msgid "The passphrase must be at least 8 characters long."
+msgid "The key id must be 1-64 characters of A-Z a-z 0-9 . _ -"
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:208
-msgid "The port is invalid."
+msgid "The local file changed while it was being uploaded."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:209
-msgid "The restore application directory does not exist."
+msgid "The local file to upload does not exist."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:210
-msgid "The restore has not completed successfully; the application stays available."
+msgid "The local storage directory cannot be created."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:211
-msgid "The restore state directory is not private or owned by the current user."
+msgid "The manifest could not be verified on the destination."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:212
-msgid "The restore target and the backup directory must not contain each other."
+msgid "The manifest does not belong to the backup."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:213
-msgid "The restore target directory does not exist."
+msgid "The passphrase must be at least 8 characters long."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:214
-msgid "The scratch database could not be created (missing privilege)."
+msgid "The path contains control characters."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:215
-msgid "The selected tables are not part of the backup."
+msgid "The port is invalid."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:216
-msgid "The staging directory is not writable."
+msgid "The restore application directory does not exist."
+msgstr ""
+
+#: packages/wordpress/src/Support/CoreMessages.php:217
+msgid "The restore has not completed successfully; the application stays available."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:218
-msgid "The target database name was not confirmed correctly."
+msgid "The restore state directory is not private or owned by the current user."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:219
-msgid "The target directory must be an existing absolute path."
+msgid "The restore target and the backup directory must not contain each other."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:220
-msgid "The target is outside the permitted restore locations."
+msgid "The restore target directory does not exist."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:221
-msgid "The token lifetime must be between 1 minute and 7 days."
+msgid "The scratch database could not be created (missing privilege)."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:222
-msgid "These files changed while the backup was running; their restored content may be inconsistent:"
+msgid "The selected tables are not part of the backup."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:223
-msgid "This backup is encrypted. Provide the encryption key to read its contents."
-msgstr ""
-
-#: packages/wordpress/src/Support/CoreMessages.php:224
-msgid "Time budget must be between 1 and 3600 seconds."
+msgid "The staging directory is not writable."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:225
-msgid "Type the database name twice to confirm the database restore."
+msgid "The target database name was not confirmed correctly."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:226
-msgid "URL migration needs a valid old and new URL (http:// or https://)."
+msgid "The target directory must be an existing absolute path."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:227
-msgid "Unencrypted http endpoints require the private network opt-in."
+msgid "The target is outside the permitted restore locations."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:228
-msgid "Unexpected BIT value."
+msgid "The token lifetime must be between 1 minute and 7 days."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:229
-msgid "Unexpected data after the end of the encrypted stream."
+msgid "These files changed while the backup was running; their restored content may be inconsistent:"
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:230
-msgid "Unknown backup type."
+msgid "This backup is encrypted. Provide the encryption key to read its contents."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:231
-msgid "Unsafe path: absolute path."
+msgid "Time budget must be between 1 and 3600 seconds."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:232
-msgid "Unsafe path: control character."
+msgid "Type the database name twice to confirm the database restore."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:233
-msgid "Unsafe path: empty or too long."
+msgid "URL migration needs a valid old and new URL (http:// or https://)."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:234
-msgid "Unsafe path: forbidden character."
+msgid "Unencrypted http endpoints require the private network opt-in."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:235
-msgid "Unsafe path: traversal or empty segment."
+msgid "Unexpected BIT value."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:236
-msgid "Unsupported compression method."
+msgid "Unexpected data after the end of the encrypted stream."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:237
-msgid "Unsupported encryption format version."
+msgid "Unknown backup type."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:238
-msgid "Unsupported encryption parameters."
+msgid "Unsafe path: absolute path."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:239
-msgid "Unsupported storage type."
+msgid "Unsafe path: control character."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:240
-msgid "Unsupported success policy."
+msgid "Unsafe path: empty or too long."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:241
-msgid "Upload to one or more storage targets failed temporarily and will be retried."
+msgid "Unsafe path: forbidden character."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:242
-msgid "Volume already closed."
+msgid "Unsafe path: traversal or empty segment."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:243
-msgid "Volume size is too small."
+msgid "Unsupported compression method."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:244
-msgid "Writing failed (disk full?)."
+msgid "Unsupported encryption format version."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:245
-msgid "Writing the archive entry failed."
+msgid "Unsupported encryption parameters."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:246
-msgid "Writing the recovery package failed."
+msgid "Unsupported storage type."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:247
-msgid "Writing to the restore target failed (disk full?)."
+msgid "Unsupported success policy."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:248
-msgid "siteurl option missing in the restored database."
+msgid "Upload to one or more storage targets failed temporarily and will be retried."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:249
-msgid "wp-config.php was not found in the restore target."
+msgid "Volume already closed."
 msgstr ""
 
 #: packages/wordpress/src/Support/CoreMessages.php:250
+msgid "Volume size is too small."
+msgstr ""
+
+#: packages/wordpress/src/Support/CoreMessages.php:251
+msgid "Writing failed (disk full?)."
+msgstr ""
+
+#: packages/wordpress/src/Support/CoreMessages.php:252
+msgid "Writing the archive entry failed."
+msgstr ""
+
+#: packages/wordpress/src/Support/CoreMessages.php:253
+msgid "Writing the recovery package failed."
+msgstr ""
+
+#: packages/wordpress/src/Support/CoreMessages.php:254
+msgid "Writing to the restore target failed (disk full?)."
+msgstr ""
+
+#: packages/wordpress/src/Support/CoreMessages.php:255
+msgid "cURL cannot be initialised."
+msgstr ""
+
+#: packages/wordpress/src/Support/CoreMessages.php:256
+msgid "siteurl option missing in the restored database."
+msgstr ""
+
+#: packages/wordpress/src/Support/CoreMessages.php:257
+msgid "wp-config.php was not found in the restore target."
+msgstr ""
+
+#: packages/wordpress/src/Support/CoreMessages.php:258
 msgid "wp-config.php was not found in the target; database settings were not updated."
 msgstr ""
 
@@ -1916,43 +1951,47 @@ msgstr ""
 msgid "Invalid notification recipient."
 msgstr ""
 
-#: packages/wordpress/src/Support/SystemRequirements.php:56
+#: packages/wordpress/src/Support/SystemRequirements.php:57
 msgid "The free disk space is not checked before a backup."
 msgstr ""
 
-#: packages/wordpress/src/Support/SystemRequirements.php:58
+#: packages/wordpress/src/Support/SystemRequirements.php:59
 msgid "Symbolic link targets are not recorded in backups."
 msgstr ""
 
-#: packages/wordpress/src/Support/SystemRequirements.php:60
+#: packages/wordpress/src/Support/SystemRequirements.php:61
 msgid "The memory limit of a backup run is not enforced."
 msgstr ""
 
-#: packages/wordpress/src/Support/SystemRequirements.php:62
+#: packages/wordpress/src/Support/SystemRequirements.php:63
 msgid "Downloads of large backups and restore tests may be cut off by the PHP time limit."
 msgstr ""
 
-#: packages/wordpress/src/Support/SystemRequirements.php:64
+#: packages/wordpress/src/Support/SystemRequirements.php:65
 msgid "Encryption keys are read from $_ENV/$_SERVER only."
 msgstr ""
 
-#: packages/wordpress/src/Support/SystemRequirements.php:66
+#: packages/wordpress/src/Support/SystemRequirements.php:67
 msgid "Failures are not written to the PHP error log."
 msgstr ""
 
-#: packages/wordpress/src/Support/SystemRequirements.php:68
+#: packages/wordpress/src/Support/SystemRequirements.php:69
 msgid "Checkpoints are not flushed to disk; a power loss may require a backup to restart."
 msgstr ""
 
-#: packages/wordpress/src/Support/SystemRequirements.php:70
+#: packages/wordpress/src/Support/SystemRequirements.php:71
 msgid "Plugin updates cannot be installed through the built-in updater."
 msgstr ""
 
-#: packages/wordpress/src/Support/SystemRequirements.php:72
+#: packages/wordpress/src/Support/SystemRequirements.php:73
+msgid "FTP storage targets cannot be used."
+msgstr ""
+
+#: packages/wordpress/src/Support/SystemRequirements.php:75
 msgid "Temporary update packages are not removed after an interrupted update."
 msgstr ""
 
-#: packages/wordpress/src/Support/SystemRequirements.php:74
+#: packages/wordpress/src/Support/SystemRequirements.php:77
 msgid "Backups and restores will fail."
 msgstr ""
 

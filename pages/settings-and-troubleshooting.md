@@ -35,7 +35,7 @@ Run it as the appropriate hosting user and replace the path. Select system mode 
 | Job stops progressing | Wait about a minute for the lease/watchdog. Open **Jobs**, inspect phase/log and available **Pause**, **Resume** or **Retry** actions. Fix the cause before retrying a failed job. Browser driving helps only while the tab remains visible. |
 | Public staging error or permission denied | Select a private writable absolute path. Check hosting ownership/permissions and disk space rather than making the backup directory public. |
 | Memory/time limit errors | Review profile/global work-unit limits and database batch size; reduce them to fit hosting limits. Remote uploads still need local staging space. |
-| Storage connection fails | Review host/endpoint, bucket/root, permissions and credentials; run **Test connection**. Check SFTP fingerprint and deliberate private-network policy. Do not disable verification blindly. |
+| Storage connection fails | Review host/endpoint, bucket/root, permissions and credentials; run **Test connection**. Check SFTP fingerprint and deliberate private-network policy. For FTP, check encryption, certificate host name and passive mode. Do not disable verification blindly. |
 | Backup completed but one remote copy failed | Inspect **Locations**, upload log and the profile's **Success policy**. A permissive policy can report success without every remote target succeeding. |
 | Encrypted content will not open | Supply the original secret for that key ID. A checksum verification without a key does not prove decryption. Lost secrets cannot be recovered. |
 | Missing base backup during restore | Keep all bases with the selected incremental/differential backup; use `fetch --with-chain` or a complete recovery package. |

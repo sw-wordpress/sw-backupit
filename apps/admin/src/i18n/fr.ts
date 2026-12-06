@@ -821,8 +821,8 @@ const fr: Schema = {
     add: 'Ajouter une destination de stockage',
     edit: 'Modifier la destination de stockage',
     emptyTitle: 'Aucune destination de stockage',
-    emptyText: 'Ajoutez un répertoire local, un serveur SFTP ou un bucket S3.',
-    types: { local: 'Local', sftp: 'SFTP', s3: 'Compatible S3' },
+    emptyText: 'Ajoutez un répertoire local, un serveur SFTP ou FTP ou un bucket S3.',
+    types: { local: 'Local', sftp: 'SFTP', ftp: 'FTP / FTPS', s3: 'Compatible S3' },
     usage: 'Espace utilisé',
     usageUnknown: 'non disponible',
     lastChecked: 'Dernière vérification',
@@ -845,6 +845,7 @@ const fr: Schema = {
       connectionDesc: {
         local: 'Un répertoire sur ce serveur, idéalement en dehors de la racine web.',
         sftp: 'Accès à un serveur SFTP.',
+        ftp: 'Accès à un serveur FTP, chiffré par défaut avec FTPS.',
         s3: 'Amazon S3 ou un service compatible.',
       },
       credentials: 'Identifiants',
@@ -861,6 +862,19 @@ const fr: Schema = {
       allowPrivate: "Autoriser l'accès aux réseaux privés",
       allowPrivateWarning:
         'Risque de sécurité : les adresses telles que localhost, 127.0.0.1 ou 10.x.x.x sont sinon bloquées (protection SSRF). À activer uniquement si le service est volontairement accessible en interne.',
+      ftpRootHint: 'Vide = répertoire de connexion ; p. ex. backups ou /backups',
+      encryption: 'Chiffrement',
+      encryptionExplicit: 'FTPS – TLS explicite (recommandé)',
+      encryptionImplicit: 'FTPS – TLS implicite (port 990)',
+      encryptionNone: 'Aucun – FTP non chiffré (déconseillé)',
+      unencryptedTitle: 'Déconseillé : connexion non chiffrée',
+      unencryptedWarning:
+        'Le mot de passe et les sauvegardes circulent en clair et peuvent être lus ou modifiés en chemin. N’utilisez le FTP non chiffré que si le serveur ne propose pas FTPS, et activez le chiffrement des sauvegardes.',
+      skipCertificateCheck: 'Ignorer la vérification du certificat',
+      skipCertificateCheckWarning:
+        'Risque de sécurité : sans vérification du certificat, une attaque de l’homme du milieu est possible. N’activez cette option que pour un serveur à certificat auto-signé auquel vous faites confiance.',
+      passive: 'Mode passif',
+      passiveHint: 'Recommandé. Désactivez-le seulement si le serveur exige le mode actif.',
       keyPassphrase: 'Phrase secrète de la clé privée',
       path: 'Répertoire',
       pathHint: 'Chemin absolu, p. ex. /var/backups/sw-backupit',

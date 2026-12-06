@@ -17,12 +17,13 @@ jobs:
       SWBI_TEST_DB_PORT: '33077'
       SWBI_TEST_DB_USER: root
       SWBI_TEST_DB_PASSWORD: wordpress-test
+      SWBI_TEST_FTP_PYTHON: /tmp/swbi-ftp/bin/python
     steps:
     - uses: actions/checkout@v7
     - uses: shivammathur/setup-php@v2
       with:
         php-version: '8.2'
-        extensions: mysqli, pdo_mysql, mbstring, sodium, zip, gd
+        extensions: mysqli, pdo_mysql, mbstring, sodium, zip, gd, curl
         tools: composer:v2
         coverage: xdebug
     - run: composer install --prefer-dist --no-interaction --no-progress
@@ -35,6 +36,8 @@ jobs:
           composer audit --locked --no-dev
         fi
     - run: composer cs && composer cs:wp && composer stan
+    - name: Install the FTP test server (FtpStorageTest)
+      run: python3 -m venv /tmp/swbi-ftp && /tmp/swbi-ftp/bin/pip install --quiet pyftpdlib==2.2.0 pyopenssl==26.5.1
     - name: Install isolated WordPress test dependencies
       run: composer install --working-dir=tests/wp --prefer-dist --no-interaction --no-progress
     - name: Unit and integration coverage

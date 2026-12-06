@@ -121,6 +121,9 @@ try {
         new \SWBackupIt\Core\Storage\StorageTarget(3, 'SFTP smoke test', 'sftp', [
             'host' => '127.0.0.1', 'allow_private_network' => true, 'trust_unknown_host' => true,
         ]),
+        new \SWBackupIt\Core\Storage\StorageTarget(4, 'FTP smoke test', 'ftp', [
+            'host' => '127.0.0.1', 'username' => 'test', 'allow_private_network' => true,
+        ]),
     ];
     foreach ($remoteTargets as $target) {
         (new \SWBackupIt\Core\Storage\StorageFactory())->create($target);
@@ -161,7 +164,7 @@ if ($prefix !== '') {
     }
 }
 
-echo 'PASS: Plugin bootstrap, monorepo mappings, cron, AWS signing, S3/SFTP adapters, phpseclib, local storage and ZIP streaming.' . PHP_EOL;
+echo 'PASS: Plugin bootstrap, monorepo mappings, cron, AWS signing, S3/SFTP/FTP adapters, phpseclib, local storage and ZIP streaming.' . PHP_EOL;
 
 // Uninstall must work in a fresh process without the plugin entry point registering its mappings first.
 $uninstall = proc_open([PHP_BINARY, __DIR__ . '/uninstall.php', $root], [1 => STDOUT, 2 => STDERR], $pipes);

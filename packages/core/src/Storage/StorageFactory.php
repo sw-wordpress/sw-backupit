@@ -13,7 +13,11 @@ use League\Flysystem\PhpseclibV3\SftpConnectionProvider;
 use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 use SWBackupIt\Core\Exception\ConfigurationException;
 use SWBackupIt\Core\Retry\RetryPolicy;
+use SWBackupIt\Core\Storage\Ftp\CurlFtpClient;
+use SWBackupIt\Core\Storage\Ftp\FtpAdapter;
+use SWBackupIt\Core\Storage\Ftp\FtpOptions;
 use SWBackupIt\Core\Support\PathGuard;
+use SWBackupIt\Core\Support\PhpFunctions;
 
 /** Builds storage implementations for configured targets and validates their (untrusted) configuration. */
 final class StorageFactory
@@ -27,6 +31,7 @@ final class StorageFactory
         return match ($target->type) {
             'local' => $this->local($target),
             'sftp' => $this->sftp($target),
+            'ftp' => $this->ftp($target),
             's3' => $this->s3($target),
             default => throw new ConfigurationException('Unsupported storage type.'),
         };
@@ -76,6 +81,49 @@ final class StorageFactory
         );
 
         return new FlysystemRemoteStorage(new Filesystem(new SftpAdapter($provider, rtrim($root, '/') ?: '/')), $this->retry, 'SFTP storage');
+    }
+
+    /**
+     * FTP/FTPS through cURL. Encryption (explicit TLS) and the certificate check are on unless the target turns them off.
+     */
+    private function ftp(StorageTarget $target): RemoteStorageInterface
+    {
+        if (!extension_loaded('curl') || !PhpFunctions::available('curl_exec')) {
+            throw new ConfigurationException('FTP storage needs the PHP extension curl.');
+        }
+        $config = $target->config;
+        $encryption = (string) ($config['encryption'] ?? FtpOptions::EXPLICIT);
+        if (!in_array($encryption, FtpOptions::ENCRYPTIONS, true)) {
+            throw new ConfigurationException('The FTP encryption must be explicit, implicit or none.');
+        }
+        $host = (string) ($config['host'] ?? '');
+        $port = (int) ($config['port'] ?? ($encryption === FtpOptions::IMPLICIT ? 990 : 21));
+        EndpointPolicy::assertAllowedHost($host, (bool) ($config['allow_private_network'] ?? false), $port);
+        $username = (string) ($config['username'] ?? '');
+        if ($username === '' || preg_match('/[\x00-\x1f\x7f]/', $username) === 1) {
+            throw new ConfigurationException('The FTP user name is required.');
+        }
+        $root = trim((string) ($config['root'] ?? ''));
+        if (str_contains($root, '\\') || preg_match('/[\x00-\x1f\x7f]/', $root) === 1 || in_array('..', explode('/', $root), true)) {
+            throw new ConfigurationException('The FTP base directory must be a path without "..".');
+        }
+        $timeout = (int) ($config['timeout'] ?? 30);
+        if ($timeout < 1 || $timeout > 300) {
+            throw new ConfigurationException('The FTP timeout must be between 1 and 300 seconds.');
+        }
+        $options = new FtpOptions(
+            $host,
+            $port,
+            $username,
+            (string) ($target->credentials['password'] ?? ''),
+            $root,
+            $encryption,
+            (bool) ($config['verify_certificate'] ?? true),
+            (bool) ($config['passive'] ?? true),
+            $timeout,
+        );
+
+        return new FtpRemoteStorage(new Filesystem(new FtpAdapter(new CurlFtpClient($options))), $this->retry);
     }
 
     private function s3(StorageTarget $target): RemoteStorageInterface

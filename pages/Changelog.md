@@ -8,6 +8,7 @@ Published releases [1.0.0](https://github.com/sw-wordpress/sw-backupit/releases/
 
 - Show the cause of unexpected backup failures (`swbi_unexpected`): the job error names the PHP error with file and line, the job log keeps the redacted stack trace, and each failed backup writes a report to `<staging>/logs/` plus a line to the PHP error log when `error_log()` is available. Reports follow the job log retention.
 - Add a health check for PHP functions the host has disabled (`disable_functions`), with the effect of each missing function.
+- Add FTP storage targets with FTPS (explicit or implicit TLS) enabled by default. The server certificate is checked unless **Skip certificate check** is turned on; plain FTP is possible with a warning. Changing server, login, encryption or certificate check requires the password again. Requires the PHP extension curl. See [storage and encryption](./storage-and-encryption.md#ftp-encryption-and-certificate-check).
 - Add the single-file restore `backupit-restore.php` (built by `make dist`): it lists the recovery packages next to it, extracts them step by step and guides through the restore with new database credentials and URL/path migration; before the start it checks PHP, write access, free space and the database. See [single-file restore](./backups-and-restore.md#single-file-restore-backupit-restore-php).
 
 ### Bugs

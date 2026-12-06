@@ -58,6 +58,19 @@ function defaultsFor(kind: StorageType): StorageConfig {
         timeout: 30,
         lock_days: 0,
       };
+    case 'ftp':
+      return {
+        host: '',
+        port: 21,
+        username: '',
+        root: '',
+        encryption: 'explicit',
+        verify_certificate: true,
+        passive: true,
+        allow_private_network: false,
+        timeout: 30,
+        lock_days: 0,
+      };
     case 's3':
       return {
         endpoint: '',
@@ -96,6 +109,13 @@ watch(type, (kind) => {
   if (!props.target) cfg.value = defaultsFor(kind);
   secrets.value = {};
 });
+
+/** Implicit TLS uses its own port; switching follows the default port unless a custom one was entered. */
+function setEncryption(value: string): void {
+  const port = Number(cfg.value.port ?? 21);
+  const next = value === 'implicit' ? (port === 21 ? 990 : port) : port === 990 ? 21 : port;
+  cfg.value = { ...cfg.value, encryption: value, port: next };
+}
 
 const isEdit = computed(() => props.target !== null);
 const credentialsSet = computed(() => props.target?.credentials_set === true);
@@ -175,7 +195,7 @@ async function save(): Promise<void> {
           map-options
           :disable="isEdit"
           :options="
-            (['local', 'sftp', 's3'] as const).map((v) => ({
+            (['local', 'sftp', 'ftp', 's3'] as const).map((v) => ({
               value: v,
               label: t(`storage.types.${v}`),
             }))
@@ -287,6 +307,110 @@ async function save(): Promise<void> {
             </div>
           </div>
         </template>
+        <template v-else-if="type === 'ftp'">
+          <div class="swbi-two">
+            <q-input
+              :model-value="str('host')"
+              outlined
+              dense
+              :label="t('storage.fields.host')"
+              autocomplete="off"
+              :rules="[required]"
+              lazy-rules="ondemand"
+              @update:model-value="setStr('host', $event)"
+            />
+            <q-input
+              :model-value="cfg.port as number"
+              outlined
+              dense
+              type="number"
+              min="1"
+              max="65535"
+              :label="t('storage.fields.port')"
+              @update:model-value="setStr('port', Number($event))"
+            />
+          </div>
+          <div class="swbi-two">
+            <q-input
+              :model-value="str('username')"
+              outlined
+              dense
+              :label="t('storage.fields.username')"
+              autocomplete="off"
+              :rules="[required]"
+              lazy-rules="ondemand"
+              @update:model-value="setStr('username', $event)"
+            />
+            <q-input
+              :model-value="Number(cfg.timeout ?? 30)"
+              outlined
+              dense
+              type="number"
+              min="1"
+              max="300"
+              suffix="s"
+              :label="t('storage.fields.timeout')"
+              @update:model-value="setStr('timeout', Number($event))"
+            />
+          </div>
+          <q-input
+            :model-value="str('root')"
+            outlined
+            dense
+            :label="t('storage.fields.root')"
+            :hint="t('storage.fields.ftpRootHint')"
+            @update:model-value="setStr('root', $event)"
+          />
+          <q-select
+            :model-value="str('encryption') || 'explicit'"
+            outlined
+            dense
+            emit-value
+            map-options
+            :options="[
+              { value: 'explicit', label: t('storage.fields.encryptionExplicit') },
+              { value: 'implicit', label: t('storage.fields.encryptionImplicit') },
+              { value: 'none', label: t('storage.fields.encryptionNone') },
+            ]"
+            :label="t('storage.fields.encryption')"
+            @update:model-value="setEncryption"
+          />
+          <div v-if="cfg.encryption === 'none'" class="swbi-warnbox" role="alert">
+            <q-icon name="r_no_encryption" size="20px" aria-hidden="true" />
+            <div>
+              <strong>{{ t('storage.fields.unencryptedTitle') }}</strong>
+              <p>{{ t('storage.fields.unencryptedWarning') }}</p>
+            </div>
+          </div>
+          <div v-else class="swbi-warnbox" role="note">
+            <q-icon name="r_gpp_maybe" size="20px" aria-hidden="true" />
+            <div>
+              <q-toggle
+                :model-value="cfg.verify_certificate === false"
+                :label="t('storage.fields.skipCertificateCheck')"
+                @update:model-value="cfg = { ...cfg, verify_certificate: !$event }"
+              />
+              <p>{{ t('storage.fields.skipCertificateCheckWarning') }}</p>
+            </div>
+          </div>
+          <q-toggle
+            :model-value="cfg.passive !== false"
+            :label="t('storage.fields.passive')"
+            @update:model-value="cfg = { ...cfg, passive: $event }"
+          />
+          <p class="swbi-muted swbi-small">{{ t('storage.fields.passiveHint') }}</p>
+          <div class="swbi-warnbox" role="note">
+            <q-icon name="r_gpp_maybe" size="20px" aria-hidden="true" />
+            <div>
+              <q-toggle
+                :model-value="cfg.allow_private_network === true"
+                :label="t('storage.fields.allowPrivate')"
+                @update:model-value="cfg = { ...cfg, allow_private_network: $event }"
+              />
+              <p>{{ t('storage.fields.allowPrivateWarning') }}</p>
+            </div>
+          </div>
+        </template>
         <template v-else>
           <q-input
             :model-value="str('endpoint')"
@@ -364,6 +488,15 @@ async function save(): Promise<void> {
             :label="t('storage.fields.keyPassphrase')"
             :is-set="credentialsSet"
             @update:model-value="setSecret('passphrase', $event)"
+          />
+        </template>
+        <template v-else-if="type === 'ftp'">
+          <SecretInput
+            :model-value="secret('password')"
+            :label="t('storage.fields.password')"
+            :is-set="credentialsSet"
+            :required="!isEdit"
+            @update:model-value="setSecret('password', $event)"
           />
         </template>
         <template v-else>

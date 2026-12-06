@@ -9,7 +9,7 @@ Audience: WordPress site/network administrators who create backups, manage off-s
 | `index.md` | Factual feature overview and task links, not a second guide; README and existing user guide. |
 | `getting-started.md` | Install the release ZIP, check staging and complete/verify the first backup; plugin header, DefaultProfiles, dashboard and profile UI. |
 | `profiles-and-schedules.md` | Scope, incremental chains, retention, resource defaults and automatic runs are coupled operational decisions; profile defaults/wizard, schedule UI, existing user guide. |
-| `storage-and-encryption.md` | Configure Local/SFTP/S3, understand success policy, protect credentials and preserve restore keys; storage/key UI, Settings, storage/crypto tests. |
+| `storage-and-encryption.md` | Configure Local/SFTP/FTP/S3, understand success policy, protect credentials and preserve restore keys; storage/key UI, Settings, storage/crypto tests. |
 | `backups-and-restore.md` | Browse, compare, transfer, download recovery packages, test restores and recover/migrate outside WordPress; backup/restore dialogs, BackupTransferTest, RestoreTesterTest and standalone CLI guide. |
 | `settings-and-troubleshooting.md` | Operational defaults, cron failures, staging/privacy, update backups, notifications, logs and removal; Settings.php, jobs UI and existing security/user guides. |
 | `Changelog.md` | Required user-facing change history. GitHub releases 1.0.0 and 0.8.1 have empty bodies, so do not invent historical feature notes. Link existing release history instead. |

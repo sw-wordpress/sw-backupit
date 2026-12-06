@@ -54,6 +54,7 @@ type StorageVm = {
   required: (v: unknown) => true | string;
   str: (k: string) => string;
   secret: (k: string) => string;
+  setEncryption: (v: string) => void;
 };
 
 describe('StorageTargetSheet', () => {
@@ -105,6 +106,43 @@ describe('StorageTargetSheet', () => {
     expect(vm.required('')).not.toBe(true);
     expect(vm.required(undefined)).not.toBe(true);
     expect(vm.required('x')).toBe(true);
+    w.unmount();
+  });
+
+  it('creates an ftp target with encryption and certificate check on by default', async () => {
+    const w = mountComponent(StorageTargetSheet, { modelValue: true, target: null });
+    await settle();
+    const vm = w.vm as unknown as StorageVm;
+    vm.type = 'ftp';
+    await settle();
+    expect(vm.cfg).toMatchObject({
+      port: 21,
+      encryption: 'explicit',
+      verify_certificate: true,
+      passive: true,
+    });
+    expect(document.body.textContent).toContain('Skip certificate check');
+    vm.setEncryption('implicit');
+    expect(vm.cfg.port).toBe(990);
+    vm.setEncryption('none');
+    await settle();
+    expect(vm.cfg.port).toBe(21);
+    expect(document.body.textContent).toContain('Not recommended: unencrypted connection');
+    expect(document.body.textContent).not.toContain('Skip certificate check');
+    vm.setStr('port', 2121);
+    vm.setEncryption('explicit');
+    expect(vm.cfg.port).toBe(2121);
+    vm.name = 'Offsite FTP';
+    vm.setStr('host', 'ftp.example.com');
+    vm.setStr('username', 'backup');
+    vm.setSecret('password', 'secret');
+    await vm.save();
+    const sent = bodies(/storage-targets$/, 'POST').at(-1) as Record<string, unknown>;
+    expect(sent).toMatchObject({
+      type: 'ftp',
+      config: { host: 'ftp.example.com', encryption: 'explicit', verify_certificate: true },
+      credentials: { password: 'secret' },
+    });
     w.unmount();
   });
 

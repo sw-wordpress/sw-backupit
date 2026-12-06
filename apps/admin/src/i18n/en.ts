@@ -783,8 +783,8 @@ const en: Schema = {
     add: 'Add storage target',
     edit: 'Edit storage target',
     emptyTitle: 'No storage targets',
-    emptyText: 'Add a local directory, an SFTP server or an S3 bucket.',
-    types: { local: 'Local', sftp: 'SFTP', s3: 'S3 compatible' },
+    emptyText: 'Add a local directory, an SFTP or FTP server or an S3 bucket.',
+    types: { local: 'Local', sftp: 'SFTP', ftp: 'FTP / FTPS', s3: 'S3 compatible' },
     usage: 'Used space',
     usageUnknown: 'not available',
     lastChecked: 'Last checked',
@@ -807,6 +807,7 @@ const en: Schema = {
       connectionDesc: {
         local: 'A directory on this server, ideally outside the web root.',
         sftp: 'Access to an SFTP server.',
+        ftp: 'Access to an FTP server, encrypted with FTPS by default.',
         s3: 'Amazon S3 or a compatible service.',
       },
       credentials: 'Credentials',
@@ -823,6 +824,19 @@ const en: Schema = {
       allowPrivate: 'Allow access to private networks',
       allowPrivateWarning:
         'Security risk: addresses such as localhost, 127.0.0.1 or 10.x.x.x are blocked otherwise (SSRF protection). Enable only if the service is deliberately reachable internally.',
+      ftpRootHint: 'Empty = login directory; e.g. backups or /backups',
+      encryption: 'Encryption',
+      encryptionExplicit: 'FTPS – explicit TLS (recommended)',
+      encryptionImplicit: 'FTPS – implicit TLS (port 990)',
+      encryptionNone: 'None – plain FTP (not recommended)',
+      unencryptedTitle: 'Not recommended: unencrypted connection',
+      unencryptedWarning:
+        'Password and backups travel unencrypted and can be read or altered on the way. Use plain FTP only if the server offers no FTPS, and enable backup encryption.',
+      skipCertificateCheck: 'Skip certificate check',
+      skipCertificateCheckWarning:
+        'Security risk: without the certificate check a man-in-the-middle attack is possible. Enable only for a server with a self-signed certificate that you trust.',
+      passive: 'Passive mode',
+      passiveHint: 'Recommended. Turn off only if the server requires active mode.',
       keyPassphrase: 'Private key passphrase',
       path: 'Directory',
       pathHint: 'Absolute path, e.g. /var/backups/sw-backupit',

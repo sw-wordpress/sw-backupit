@@ -11,6 +11,7 @@ use SWBackupIt\Core\Exception\TransientException;
 use SWBackupIt\Core\Retry\RetryPolicy;
 use SWBackupIt\Core\Storage\EndpointPolicy;
 use SWBackupIt\Core\Storage\RemoteStorageInterface;
+use SWBackupIt\Core\Storage\FtpRemoteStorage;
 use SWBackupIt\Core\Storage\StorageFactory;
 use SWBackupIt\Core\Storage\StorageTarget;
 use SWBackupIt\Tests\Support\TempDir;
@@ -222,6 +223,33 @@ final class StorageTest extends TestCase
             try {
                 $factory->create(new StorageTarget(1, 's', 'sftp', $config, ['password' => 'x']));
                 self::fail('expected ConfigurationException for ' . json_encode($config));
+            } catch (ConfigurationException) {
+                self::assertTrue(true);
+            }
+        }
+    }
+
+    public function testFtpValidatesHostRootEncryptionAndTimeout(): void
+    {
+        $factory = new StorageFactory();
+        $valid = ['host' => '192.0.2.10', 'username' => 'u', 'root' => 'backups/site'];
+        self::assertInstanceOf(FtpRemoteStorage::class, $factory->create(new StorageTarget(1, 'f', 'ftp', $valid, ['password' => 'x'])));
+        foreach (
+            [
+            ['host' => '127.0.0.1'],
+            ['host' => '169.254.169.254'],
+            ['username' => ''],
+            ['username' => "u\r\nDELE x"],
+            ['root' => '/data/../etc'],
+            ['root' => "a\nb"],
+            ['encryption' => 'ssl'],
+            ['timeout' => 0],
+            ['port' => 70000],
+            ] as $override
+        ) {
+            try {
+                $factory->create(new StorageTarget(1, 'f', 'ftp', $override + $valid, ['password' => 'x']));
+                self::fail('expected ConfigurationException for ' . json_encode($override));
             } catch (ConfigurationException) {
                 self::assertTrue(true);
             }

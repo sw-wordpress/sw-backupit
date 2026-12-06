@@ -11,9 +11,18 @@
 | --- | --- |
 | Local | An absolute **Directory**, preferably outside the public web root; PHP needs filesystem access. This is a directory on the current server, not your desktop. |
 | SFTP | **Host**, **Port**, **Username**, **Base directory**, password or private key (and key passphrase if needed), and **Host key fingerprint** obtained through a trusted channel. |
+| FTP / FTPS | **Host**, **Port** (21; 990 for implicit TLS), **Username**, password and optionally a **Base directory** (empty = the login directory, `backups` = below it, `/backups` = absolute). Ask your host whether the server supports FTPS. The PHP extension *curl* is required. |
 | S3 compatible | **Bucket**, **Region**, access/secret key; optional **Endpoint**, **Prefix**, and **Use path-style addressing** if required by the provider. Leave endpoint empty for Amazon S3. |
 
 Storage credentials are write-only in the UI and stored encrypted on the server. On edit, leave a secret field empty to keep its stored value. Do not paste credentials into screenshots, issue reports or job logs.
+
+### FTP encryption and certificate check
+
+**Encryption** is set to **FTPS – explicit TLS (recommended)** for new FTP targets. Choose **FTPS – implicit TLS (port 990)** only if your host requires it. **None – plain FTP (not recommended)** sends the password and the backups unencrypted, so anyone on the network path can read or alter them; the form shows a warning. Use plain FTP only when the server offers no FTPS, and then enable backup encryption for the profile.
+
+With FTPS the server certificate is checked. If **Test connection** reports *the server certificate is not trusted or does not match the host name*, first try the host name from the certificate (often the server name of the hosting provider instead of your own domain). **Skip certificate check** accepts any certificate and allows a man-in-the-middle attack; enable it only for a server with a self-signed certificate that you trust. Changing the server, port, username, encryption or certificate check requires entering the password again.
+
+**Passive mode** is on by default and works behind most firewalls. Turn it off only if the server requires active mode. FTP reports no checksums: verifying an uploaded copy downloads it once. An interrupted upload starts the affected file again.
 
 SFTP's **Accept unknown host key** bypasses identity verification and carries a man-in-the-middle risk; use the verified fingerprint instead. Private and loopback destinations are blocked by default. Enable **Allow access to private networks** only for a deliberate internal service, not as a generic connection-error workaround.
 

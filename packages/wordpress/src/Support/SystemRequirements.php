@@ -31,6 +31,7 @@ final class SystemRequirements {
 		'fsync'                      => 'warning',
 		'chmod'                      => 'warning',
 		'register_shutdown_function' => 'warning',
+		'curl_exec'                  => 'warning',
 	);
 
 	/**
@@ -68,6 +69,8 @@ final class SystemRequirements {
 				return __( 'Checkpoints are not flushed to disk; a power loss may require a backup to restart.', 'sw-backupit' );
 			case 'chmod':
 				return __( 'Plugin updates cannot be installed through the built-in updater.', 'sw-backupit' );
+			case 'curl_exec':
+				return __( 'FTP storage targets cannot be used.', 'sw-backupit' );
 			case 'register_shutdown_function':
 				return __( 'Temporary update packages are not removed after an interrupted update.', 'sw-backupit' );
 			default:

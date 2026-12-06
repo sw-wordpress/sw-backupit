@@ -283,8 +283,31 @@ let targets: StorageTarget[] = [
     last_checked_at: iso(START - 25 * MIN),
     message: 'Access denied (HTTP 403). Check the access key permissions.',
   },
+  {
+    id: 4,
+    name: 'Hosting FTP',
+    type: 'ftp',
+    config: {
+      host: 'ftp.example.net',
+      port: 21,
+      username: 'backup',
+      root: 'backups/site',
+      encryption: 'explicit',
+      verify_certificate: true,
+      passive: true,
+      allow_private_network: false,
+      timeout: 30,
+    },
+    credentials_set: true,
+    immutable: false,
+    retention: null,
+    status: 'ok',
+    usage_bytes: null,
+    last_checked_at: iso(START - 2 * HOUR),
+    message: 'Write, read and delete succeeded.',
+  },
 ];
-let nextTargetId = 4;
+let nextTargetId = 5;
 let nextAuditId = 1;
 const AUDIT_SEED: Array<[string, string, string, Record<string, unknown>]> = [
   ['backup_started', 'profile', '1', { trigger: 'schedule' }],

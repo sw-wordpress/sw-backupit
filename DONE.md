@@ -149,3 +149,11 @@ See `docs/implementation-plan.md` and `docs/architecture.md`: NDJSON index (no p
   incl. database permissions (EnvironmentCheck), prefilled migration and database settings (wp-config read without execution), step indicator, self removal.
 - Fixed: *Lock and remove* rendered its page after deleting its own classes. `make dist` refuses untracked code files.
 - Tests: SingleFileRestoreTest (11), SingleFileRestoreHttpTest (built file behind `php -S`, full restore with database and migration).
+
+## 2026-12-06 – FTP/FTPS storage
+- Storage type `ftp` (`Ftp\CurlFtpClient`, `Ftp\FtpAdapter`, `FtpRemoteStorage`) on ext-curl instead of ext-ftp, because `ftp_ssl_connect()` accepts any
+  certificate. Explicit TLS with certificate check by default, implicit TLS, plain FTP with UI warning, *Skip certificate check*, passive/active mode,
+  relative or absolute base directory, MLSD with LIST fallback (Unix/Windows), PASV address ignored, protocols limited to ftp/ftps, causes in failure
+  messages without host/path/secrets. Password bound to host, port, user, encryption and certificate check.
+- Tests: FtpStorageTest (throw-away pyftpdlib servers: plain, TLS with self-signed certificate, without MLSD/SIZE), FtpListingTest, factory validation,
+  WordPress credential binding, admin sheet defaults.

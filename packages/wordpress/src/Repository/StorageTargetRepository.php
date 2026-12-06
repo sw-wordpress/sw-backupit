@@ -23,6 +23,7 @@ final class StorageTargetRepository implements StorageResolverInterface {
 
 	private const CREDENTIAL_KEYS = array(
 		'sftp'  => array( 'password', 'private_key', 'passphrase' ),
+		'ftp'   => array( 'password' ),
 		's3'    => array( 'access_key', 'secret_key' ),
 		'local' => array(),
 	);
@@ -30,6 +31,7 @@ final class StorageTargetRepository implements StorageResolverInterface {
 	private const CONFIG_KEYS = array(
 		'local' => array( 'path', 'lock_days' ),
 		'sftp'  => array( 'host', 'port', 'username', 'root', 'host_fingerprint', 'trust_unknown_host', 'allow_private_network', 'timeout', 'lock_days' ),
+		'ftp'   => array( 'host', 'port', 'username', 'root', 'encryption', 'verify_certificate', 'passive', 'allow_private_network', 'timeout', 'lock_days' ),
 		's3'    => array( 'endpoint', 'region', 'bucket', 'prefix', 'path_style', 'allow_private_network', 'object_lock', 'lock_days' ),
 	);
 
@@ -100,6 +102,13 @@ final class StorageTargetRepository implements StorageResolverInterface {
 			}
 			$stored_credentials = array();
 		}
+		// A changed server, login or weaker transport security could send the stored password elsewhere or in clear text.
+		if ( 'ftp' === $type && array() !== $stored_credentials && self::ftp_identity( $config ) !== self::ftp_identity( $current_config ) ) {
+			if ( ! isset( $new_credentials['password'] ) ) {
+				throw new ConfigurationException( __( 'Enter the password again when changing the FTP server, login or encryption settings.', 'sw-backupit' ) );
+			}
+			$stored_credentials = array();
+		}
 		$credentials = $new_credentials + $stored_credentials;
 		// Validates endpoint/path/SSRF rules without connecting.
 		( new StorageFactory() )->create( new StorageTarget( (int) $id, $name, $type, $config, $credentials ) );
@@ -137,6 +146,21 @@ final class StorageTargetRepository implements StorageResolverInterface {
 			(string) ( $config['username'] ?? '' ),
 			(string) ( $config['host_fingerprint'] ?? '' ),
 			(bool) ( $config['trust_unknown_host'] ?? false ),
+		);
+	}
+
+	/**
+	 * @param array<string, mixed> $config FTP configuration.
+	 * @return array{string, int, string, string, bool}
+	 */
+	private static function ftp_identity( array $config ): array {
+		$encryption = (string) ( $config['encryption'] ?? 'explicit' );
+		return array(
+			strtolower( (string) ( $config['host'] ?? '' ) ),
+			(int) ( $config['port'] ?? ( 'implicit' === $encryption ? 990 : 21 ) ),
+			(string) ( $config['username'] ?? '' ),
+			$encryption,
+			(bool) ( $config['verify_certificate'] ?? true ),
 		);
 	}
 
