@@ -66,6 +66,23 @@ final class WpConfigEditor
     }
 
     /**
+     * Reads a whitelisted constant that wp-config.php defines as a plain string literal, without executing the file.
+     */
+    public function constant(string $name): ?string
+    {
+        $contents = in_array($name, self::CONSTANTS, true) && is_file($this->path) ? file_get_contents($this->path) : false;
+        $pattern = '/define\s*\(\s*([\'"])' . preg_quote($name, '/') . '\1\s*,\s*(\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\$]|\\\\.)*")\s*\)/';
+        if ($contents === false || preg_match($pattern, $contents, $match) !== 1) {
+            return null;
+        }
+
+        $literal = substr($match[2], 1, -1);
+
+        // Single quotes know only \\ and \'; double-quoted values with "$" were not matched (no interpolation).
+        return $match[2][0] === "'" ? strtr($literal, ['\\\\' => '\\', "\\'" => "'"]) : stripcslashes($literal);
+    }
+
+    /**
      * Reads the table prefix declared in wp-config.php without executing it.
      */
     public function tablePrefix(): ?string

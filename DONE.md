@@ -141,3 +141,11 @@ See `docs/implementation-plan.md` and `docs/architecture.md`: NDJSON index (no p
 
 ## 2026-12-06 – Diagnosable unexpected failures
 - `swbi_unexpected` keeps the PHP error (class, message, file:line) in `job.error.detail`/message, the redacted trace in the job log, a report file in `<staging>/logs/` and a PHP error-log line. Disabled `disk_free_space`/`readlink`/`memory_get_usage`/`getenv`/`error_log` no longer break backups; the health check lists disabled functions (`SystemRequirements`, kept in sync by `SystemRequirementsTest`).
+
+## 2026-12-06 – Single-file restore
+- `backupit-restore.php` (bin/build-restore-single.php, `make dist`/`make restore-single`, smoke check bin/verify-restore-single.sh): self-extracting restore
+  application with SHA-256 checked payload, token file, private working directory above the web root, fatal-error safe bootstrap.
+- Wizard single-file mode: ZIP catalog (ArchiveCatalog), step-wise extraction with symlink/traversal protection (ArchiveExtractor), environment check
+  incl. database permissions (EnvironmentCheck), prefilled migration and database settings (wp-config read without execution), step indicator, self removal.
+- Fixed: *Lock and remove* rendered its page after deleting its own classes. `make dist` refuses untracked code files.
+- Tests: SingleFileRestoreTest (11), SingleFileRestoreHttpTest (built file behind `php -S`, full restore with database and migration).

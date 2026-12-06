@@ -55,6 +55,19 @@ php restore-app/bin/sw-backupit-restore compare /path/to/backup --target=/var/ww
 
 These paths are examples: point them at the extracted application and actual backup directory. Remote-only backups must be fetched with all required bases into the same parent location (`fetch --with-chain`). See the full [standalone/WordPress CLI reference](https://github.com/sw-wordpress/sw-backupit/blob/main/docs/wp-cli.md) for restore, credentials, key input, dry-run and fetching options. Avoid exposing secrets in shell history or public directories.
 
+### Single-file restore (`backupit-restore.php`)
+
+For a new or broken host without shell access, upload two things into the web directory where WordPress should run: `backupit-restore.php` (from the release, next to the plugin ZIP) and the **Complete recovery package (ZIP)**. Use binary mode for FTP. Then open `https://your-domain/backupit-restore.php`:
+
+1. **Sign in**: the page names the file `backupit-restore-token.php` next to the script. Open it via FTP or the file manager of your host and enter the code. It is valid for 24 hours and for one sign-in; delete the file to get a new code.
+2. **Choose archive**: every ZIP next to the script is listed; recovery packages show date and source site.
+3. **Extract**: the backups are extracted in steps into a private working directory (`.backupit-restore-…`, preferably the directory above the website, otherwise the PHP temp directory). Nothing of the website changes yet.
+4. **Settings**: the target is the script directory. Enter the database of the new host (host, port, name typed twice, user, password); values of an existing `wp-config.php` are suggested, never its password. Under **Migration** the old URL and path come from the backup, the new URL and path from this server; change them for another domain or subdirectory, or leave them empty to keep them.
+5. **Check**: the backup is verified against its checksums and an environment check tests PHP extensions, write access, free disk space and the database (connect, create, write and drop a test table). The restore can only start when nothing is marked as a problem.
+6. **Restore**, then **Lock and remove the restore application**: the working directory, the code file and the script are removed. Delete the recovery packages from the web directory afterwards: they contain the whole site including the database.
+
+A reload continues an interrupted extraction or restore. If the script reports an error, details are in the PHP error log; it never ends with a blank page.
+
 ## Selective restore and migration
 
 Standalone restore can select files by path/pattern and database tables with `--tables` (combine with `--no-files` for tables only). Selected tables are dropped and recreated; other tables are left alone. Views/triggers/routines are skipped for selective table restores. Confirm dependencies between tables before choosing only part of an application's data.

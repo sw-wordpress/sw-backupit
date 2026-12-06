@@ -25,6 +25,14 @@ mkdir -p "$STAGE/$NAME"
 UNTRACKED="$STAGE/untracked.txt"
 if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   git -C "$ROOT" ls-files --others --exclude-standard | sed 's|^|/|' > "$UNTRACKED"
+  # Untracked code would be left out while tracked files that use it are shipped: the plugin would end with
+  # "Class not found". Refuse instead of building an incomplete package.
+  MISSING_CODE="$(grep -E '^/(packages/[^/]+/(src|single)/|bin/|sw-backupit\.php$|uninstall\.php$)' "$UNTRACKED" | grep -E '\.(php|sh)$' || true)"
+  if [ -n "$MISSING_CODE" ]; then
+    echo "Untracked code files would be missing from the package. Add them with 'git add' (or remove them):" >&2
+    echo "$MISSING_CODE" | sed 's|^/|  |' >&2
+    exit 1
+  fi
 else
   : > "$UNTRACKED"
 fi
@@ -81,6 +89,10 @@ php "$ROOT/bin/mozart-fixups.php" "$STAGE/$NAME"
 echo ">> building the standalone restore distribution"
 # Use the rewritten core/restore classes and PSR Log from the isolated staging tree.
 bash "$STAGE/$NAME/bin/build-restore.sh" "$STAGE/$NAME/restore-app" >/dev/null
+# The same application as one self-extracting file (backupit-restore.php), shipped next to the plugin ZIP, not inside
+# it: inside the plugin directory it would be reachable over the web on every site.
+mkdir -p "$OUT"
+php "$STAGE/$NAME/bin/build-restore-single.php" "$STAGE/$NAME/restore-app" "$OUT/backupit-restore.php" >/dev/null
 
 # Prove both applications work without Composer's original tree before packaging.
 rm -rf "$STAGE/$NAME/vendor" "$STAGE/$NAME/bin"

@@ -91,6 +91,13 @@ views/triggers/routines are skipped; combine with `--no-files`). Files are selec
 Restore verifies the backup first, never overwrites outside the confirmed target, never follows symlinks, refuses suspicious archives and never
 reports success if a phase failed. An interrupted restore continues when started again.
 
+Single file: `backupit-restore.php` (`make dist`, `make restore-single`) embeds the restore application (ZIP after `__halt_compiler()`, verified
+by SHA-256) and lists the recovery packages next to it. Its working directory (`.backupit-restore-<random>`, marker bound to the script path) is
+created above the web directory, else in the PHP temp directory, else next to the script; the restore refuses a backup inside its target, so the
+last case only works for another target directory. The one-time code goes to `backupit-restore-token.php` (`<?php exit`, 0600, 24 h); deleting it
+issues a new code. *Finish* removes the working directory, the code file and replaces the script with a 410 stub; the ZIPs stay. User guide:
+`pages/backups-and-restore.md`.
+
 ## Migration to another domain, subdirectory or server
 Restore with URL migration: `--replace='https://alte-domain.de=>https://neue-domain.de/wordpress'` (and a path pair, e.g. old and new document root),
 optionally `--new-prefix=blog_` and `--migration-dry-run`. PHP serialized values are rewritten structurally (lengths are corrected, nothing is ever

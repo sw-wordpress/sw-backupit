@@ -8,9 +8,12 @@ Published releases [1.0.0](https://github.com/sw-wordpress/sw-backupit/releases/
 
 - Show the cause of unexpected backup failures (`swbi_unexpected`): the job error names the PHP error with file and line, the job log keeps the redacted stack trace, and each failed backup writes a report to `<staging>/logs/` plus a line to the PHP error log when `error_log()` is available. Reports follow the job log retention.
 - Add a health check for PHP functions the host has disabled (`disable_functions`), with the effect of each missing function.
+- Add the single-file restore `backupit-restore.php` (built by `make dist`): it lists the recovery packages next to it, extracts them step by step and guides through the restore with new database credentials and URL/path migration; before the start it checks PHP, write access, free space and the database. See [single-file restore](./backups-and-restore.md#single-file-restore-backupit-restore-php).
 
 ### Bugs
 
+- The web restore wizard could fail on *Lock and remove* because it removed its own classes before rendering the final page.
+- `make dist` stops when code files are untracked instead of building a package without them (which ended in "Class not found").
 - Keep backups running when the host disables `disk_free_space()`, `readlink()`, `memory_get_usage()` or `getenv()`. Since PHP 8, calling a disabled function throws an error that `@` does not suppress, so these backups failed with `swbi_unexpected`.
 
 - Update the admin development dependency `cross-spawn` to 7.1.0 to fix [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).

@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   var body = document.body;
+  if (body.getAttribute('data-extract')) { extract(); return; }
   if (!body.getAttribute('data-run')) { return; }
   var csrf = body.getAttribute('data-csrf') || '';
   var status = document.getElementById('status');
@@ -38,4 +39,31 @@
       });
   }
   tick();
+
+  // Single-file mode: extract the recovery package step by step, then continue with the settings.
+  function extract() {
+    var token = body.getAttribute('data-csrf') || '';
+    var info = document.getElementById('status');
+    var progress = document.getElementById('bar');
+    var errors = 0;
+    var label = function (name, fallback) { return body.getAttribute('data-t-' + name) || fallback; };
+    function step() {
+      fetch('?a=extract_tick', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': token } })
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+          errors = 0;
+          if (data.status === 'failed') { info.textContent = data.message || 'Error'; info.className = 'error'; return; }
+          progress.value = data.total ? Math.round(100 * data.done / data.total) : 100;
+          info.textContent = data.done + ' / ' + data.total + ' ' + label('entries', 'entries');
+          if (data.status === 'completed') { window.location.href = data.next; return; }
+          window.setTimeout(step, 100);
+        })
+        .catch(function () {
+          errors += 1;
+          if (errors > 5) { info.textContent = label('lost', 'Connection lost. Reload this page to continue extracting.'); return; }
+          window.setTimeout(step, 1500 * errors);
+        });
+    }
+    step();
+  }
 }());

@@ -14,6 +14,7 @@ use SWBackupIt\Core\Support\ResourceBudget;
 use SWBackupIt\Core\Support\Uuid;
 use SWBackupIt\Restore\Backup\BackupSet;
 use SWBackupIt\Restore\Backup\Verifier;
+use SWBackupIt\Restore\Config\WpConfigEditor;
 use SWBackupIt\Restore\Files\Comparator;
 use SWBackupIt\Restore\Files\OverwriteMode;
 use SWBackupIt\Restore\RestoreEngine;
@@ -27,6 +28,9 @@ use SWBackupIt\Restore\RestoreRequest;
  * database name typed twice, optional URL migration) -> preflight (verify + compare, nothing written) -> start ->
  * ticks driven by the browser (resumable, server side state) -> finish (app locks itself and removes its files).
  * Mutating routes are POST-only and CSRF protected; all output is escaped; a strict CSP forbids inline scripts.
+ *
+ * Single-file mode (`archives_dir` configured, see bin/build-restore-single.php): the dashboard lists the recovery packages
+ * (ZIP) next to the script; choosing one extracts its backups into `backups_dir` in browser-driven steps first.
  */
 final class WebApp
 {
@@ -45,6 +49,7 @@ final class WebApp
     public function handle(WebRequest $request): WebResponse
     {
         Translator::select((string) ($this->config['language'] ?? ''), (string) ($request->server['HTTP_ACCEPT_LANGUAGE'] ?? ''));
+        View::$singleFile = $this->archivesMode();
         $action = $request->query['a'] ?? '';
         if ($action === 'asset') {
             return $this->asset($request->query['f'] ?? '');
@@ -56,7 +61,7 @@ final class WebApp
         $session = $this->auth->session($sessionId);
 
         if ($session === null) {
-            return $action === 'login' && $request->method === 'POST' ? $this->login($request) : new WebResponse(200, View::login());
+            return $action === 'login' && $request->method === 'POST' ? $this->login($request) : new WebResponse(200, View::login('', $this->tokenFileName()));
         }
         // Everything below needs a session; every POST also needs the CSRF token.
         if ($request->method === 'POST') {
@@ -68,13 +73,17 @@ final class WebApp
         try {
             return match (true) {
                 $action === 'logout' && $request->method === 'POST' => $this->logout($sessionId),
+                $action === 'archive' => $this->archivePage($request, $session),
+                $action === 'extract' && $request->method === 'POST' => $this->startExtraction($request, $sessionId, $session),
+                $action === 'extracting' => new WebResponse(200, View::extracting($session)),
+                $action === 'extract_tick' && $request->method === 'POST' => $this->extractTick($sessionId, $session),
                 $action === 'backup' => $this->backupPage($request, $session),
                 $action === 'preflight' && $request->method === 'POST' => $this->preflight($request, $sessionId, $session),
                 $action === 'start' && $request->method === 'POST' => $this->start($sessionId, $session),
                 $action === 'run' => new WebResponse(200, View::run($session)),
                 $action === 'tick' && $request->method === 'POST' => $this->tick($sessionId, $session),
                 $action === 'finish' && $request->method === 'POST' => $this->finish($sessionId),
-                default => new WebResponse(200, View::dashboard($this->backups(), $session)),
+                default => new WebResponse(200, $this->archivesMode() ? View::archives($this->catalog()->list(), $this->backups(), $session) : View::dashboard($this->backups(), $session)),
             };
         } catch (SwbiException $exception) {
             return new WebResponse(400, View::error(View::t($exception->getMessage()), $session));
@@ -89,7 +98,7 @@ final class WebApp
                 ? View::t('Too many failed attempts. Try again in %d minutes.', (int) ceil($result['retryAfter'] / 60))
                 : View::t('The token is not valid.');
 
-            return new WebResponse($result['retryAfter'] > 0 ? 429 : 401, View::login($message));
+            return new WebResponse($result['retryAfter'] > 0 ? 429 : 401, View::login($message, $this->tokenFileName()));
         }
         $response = WebResponse::redirect('?');
         $response->cookies[] = $this->auth->cookie($result['sessionId'], $request->isHttps());
@@ -101,7 +110,7 @@ final class WebApp
     {
         $this->auth->destroy($sessionId);
 
-        return new WebResponse(200, View::login(View::t('You were signed out.')));
+        return new WebResponse(200, View::login(View::t('You were signed out.'), $this->tokenFileName()));
     }
 
     /**
@@ -112,7 +121,7 @@ final class WebApp
         $set = $this->openBackup($request->query['id'] ?? '', null);
         $manifest = $set->manifest();
 
-        return new WebResponse(200, View::backup($manifest->toArray(), $session, $this->suggestTarget(), (string) ($this->config['db_name'] ?? '')));
+        return new WebResponse(200, View::backup($manifest->toArray(), $session, $this->suggestTarget(), (string) ($this->config['db_name'] ?? ''), $this->defaults($request)));
     }
 
     /**
@@ -129,10 +138,13 @@ final class WebApp
             if ($report->isOk() && $plan['restore_files'] && is_dir($plan['target']) && (!$set->isEncrypted() || $set->hasKeys())) {
                 $comparison = (new Comparator())->compare($set, $plan['target'], Comparator::MODE_METADATA, null, $this->state)->toArray();
             }
+            $checks = (new EnvironmentCheck())->run($plan, $set->isEncrypted(), self::restoreBytes($set->manifest()->toArray()));
         } finally {
             $set->close();
         }
-        $session['data'] = ['plan' => $plan, 'preflight' => ['ok' => $report->isOk(), 'errors' => $report->errors(), 'comparison' => $comparison], 'run' => null];
+        $ok = $report->isOk() && EnvironmentCheck::passed($checks);
+        $preflight = ['ok' => $ok, 'verified' => $report->isOk(), 'errors' => $report->errors(), 'comparison' => $comparison, 'checks' => $checks];
+        $session['data'] = ['plan' => $plan, 'preflight' => $preflight, 'run' => null];
         $this->auth->save($sessionId, $session);
 
         return new WebResponse(200, View::preflight($session['data']['preflight'], $plan, $session));
@@ -271,13 +283,17 @@ final class WebApp
         if ($session === null || ($session['data']['run']['status'] ?? '') !== RestoreOutcome::COMPLETED) {
             throw new \SWBackupIt\Core\Exception\ConfigurationException('The restore has not completed successfully; the application stays available.');
         }
+        // Both pages are rendered before the files are removed: the removal deletes the classes of this application too.
+        $warning = $this->archivesMode()
+            ? '<p class="error">' . View::e(View::t('Delete the recovery packages (ZIP) from the web directory now: they contain the complete website including the database.')) . '</p>'
+            : '';
+        $page = static fn (string $text): WebResponse => new WebResponse(200, View::page(View::t('Restore finished'), '<p class="ok">' . View::e($text) . '</p>' . $warning, null));
+        $removedPage = $page(View::t('The restore completed. The restore application is now locked and its files were removed.'));
+        $manualPage = $page(View::t('The restore completed. The restore application is now locked. Please delete the restore directory from your server manually.'));
         $this->auth->destroyAll();
         $this->auth->lock();
-        $removed = $this->removeApplication();
 
-        $text = $removed ? View::t('The restore completed. The restore application is now locked and its files were removed.') : View::t('The restore completed. The restore application is now locked. Please delete the restore directory from your server manually.');
-
-        return new WebResponse(200, View::page(View::t('Restore finished'), '<p class="ok">' . View::e($text) . '</p>', null));
+        return ($this->archivesMode() ? $this->removeSingleFile() : $this->removeApplication()) ? $removedPage : $manualPage;
     }
 
     /** Best effort self removal; the lock file already makes the app inert if this fails. */
@@ -349,6 +365,148 @@ final class WebApp
     private function openBackup(string $id, ?StaticKeyProvider $keys): BackupSet
     {
         return BackupSet::open($this->backupDir($id), $keys, $this->state . '/decrypted-' . bin2hex(random_bytes(4)));
+    }
+
+    /**
+     * @param array<string, mixed> $session
+     */
+    private function archivePage(WebRequest $request, array $session): WebResponse
+    {
+        $name = $request->query['f'] ?? '';
+        $backups = $this->catalog()->backups($this->catalog()->path($name));
+        if ($backups === []) {
+            throw new \SWBackupIt\Core\Exception\ConfigurationException('The archive is not an sw-backupit recovery package.');
+        }
+
+        return new WebResponse(200, View::archive($name, ArchiveCatalog::main($backups), array_keys($backups), $session));
+    }
+
+    /**
+     * @param array<string, mixed> $session
+     */
+    private function startExtraction(WebRequest $request, string $sessionId, array $session): WebResponse
+    {
+        $name = $request->post('archive');
+        $backups = $this->catalog()->backups($this->catalog()->path($name));
+        if ($backups === []) {
+            throw new \SWBackupIt\Core\Exception\ConfigurationException('The archive is not an sw-backupit recovery package.');
+        }
+        $session['data'] = ['extract' => ['archive' => $name, 'next' => 0, 'main' => ArchiveCatalog::main($backups)['id']]];
+        $this->auth->save($sessionId, $session);
+
+        return WebResponse::redirect('?a=extracting');
+    }
+
+    /**
+     * @param array<string, mixed> $session
+     */
+    private function extractTick(string $sessionId, array $session): WebResponse
+    {
+        $extract = $session['data']['extract'] ?? null;
+        if (!is_array($extract)) {
+            return WebResponse::json(['status' => 'failed', 'message' => Translator::t('No archive is being extracted.')], 409);
+        }
+        $extractor = new ArchiveExtractor($this->catalog()->path((string) $extract['archive']), (string) $this->config['backups_dir']);
+        try {
+            $progress = $extractor->extract((int) $extract['next'], new ResourceBudget(8.0));
+        } catch (SwbiException $exception) {
+            return WebResponse::json(['status' => 'failed', 'message' => Translator::t($exception->getMessage())]);
+        }
+        $session['data']['extract']['next'] = $progress['next'];
+        $this->auth->save($sessionId, $session);
+
+        return WebResponse::json([
+            'status' => $progress['done'] ? 'completed' : 'continue', 'done' => $progress['next'], 'total' => $progress['total'],
+            'next' => '?a=backup&id=' . rawurlencode((string) $extract['main']),
+        ]);
+    }
+
+    /**
+     * Suggestions for the settings form: the URL and directory of this script for a migration, the database settings
+     * of a wp-config.php already in the target (never its password).
+     *
+     * @return array<string, string>
+     */
+    private function defaults(WebRequest $request): array
+    {
+        $defaults = ['new_url' => '', 'new_path' => '', 'db_host' => 'localhost', 'db_name' => '', 'db_user' => ''];
+        if (!$this->archivesMode()) {
+            return $defaults;
+        }
+        $host = (string) ($request->server['HTTP_HOST'] ?? '');
+        if (preg_match('/^[A-Za-z0-9.\-]+(:\d+)?$|^\[[0-9A-Fa-f:.]+\](:\d+)?$/', $host) === 1) {
+            $path = rtrim(str_replace('\\', '/', dirname((string) ($request->server['SCRIPT_NAME'] ?? '/'))), '/');
+            $defaults['new_url'] = ($request->isHttps() ? 'https://' : 'http://') . $host . $path;
+        }
+        $target = $this->suggestTarget();
+        $defaults['new_path'] = $target;
+        $config = new WpConfigEditor($target . '/wp-config.php');
+        foreach (['db_host' => 'DB_HOST', 'db_name' => 'DB_NAME', 'db_user' => 'DB_USER'] as $field => $constant) {
+            $value = $target === '' ? null : $config->constant($constant);
+            if ($value !== null) {
+                $defaults[$field] = $value;
+            }
+        }
+
+        return $defaults;
+    }
+
+    /**
+     * Bytes the restore writes: the files of the backup and the uncompressed database.
+     *
+     * @param array<string, mixed> $manifest
+     */
+    private static function restoreBytes(array $manifest): int
+    {
+        $bytes = (int) ($manifest['files']['bytes'] ?? 0);
+        foreach ((array) ($manifest['database']['parts'] ?? []) as $part) {
+            $bytes += is_array($part) ? (int) ($part['raw_bytes'] ?? 0) : 0;
+        }
+
+        return $bytes;
+    }
+
+    private function tokenFileName(): string
+    {
+        $file = (string) ($this->config['token_file'] ?? '');
+
+        return $file === '' ? '' : basename($file);
+    }
+
+    private function archivesMode(): bool
+    {
+        return is_string($this->config['archives_dir'] ?? null) && $this->config['archives_dir'] !== '';
+    }
+
+    private function catalog(): ArchiveCatalog
+    {
+        return new ArchiveCatalog((string) $this->config['archives_dir']);
+    }
+
+    /**
+     * Single-file mode: removes the extracted application and backups, the token file and replaces the script with a stub.
+     * The recovery packages (ZIP) stay; they belong to the operator.
+     */
+    private function removeSingleFile(): bool
+    {
+        $ok = true;
+        $data = (string) ($this->config['data_dir'] ?? '');
+        if ($data !== '' && is_dir($data) && !is_link($data)) {
+            // Application, extracted backups (with the database dump) and the session state.
+            AtomicFile::removeTree($data);
+            clearstatcache(true, $data);
+            $ok = !is_dir($data);
+        }
+        $token = (string) ($this->config['token_file'] ?? '');
+        if ($token !== '' && is_file($token)) {
+            $ok = @unlink($token) && $ok;
+        }
+        $script = (string) ($this->config['script'] ?? '');
+        if ($script !== '' && is_file($script)) {
+            $ok = file_put_contents($script, "<?php\nhttp_response_code(410);\nexit('This restore script has been used and removed.');\n") !== false && $ok;
+        }
+
+        return $ok;
     }
 
     private function suggestTarget(): string
