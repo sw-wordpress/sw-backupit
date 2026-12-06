@@ -13,6 +13,7 @@ use SWBackupIt\Core\Domain\Step;
 use SWBackupIt\Core\Event\Events;
 use SWBackupIt\Core\Exception\PreflightException;
 use SWBackupIt\Core\Support\Bytes;
+use SWBackupIt\Core\Support\PhpFunctions;
 
 /** Validates the environment before any data is touched and prepares the staging area. */
 final class PreflightStep implements BackupStepInterface
@@ -65,7 +66,12 @@ final class PreflightStep implements BackupStepInterface
         if (!is_writable($context->layout->root())) {
             throw new PreflightException('The staging directory is not writable.');
         }
-        $free = @disk_free_space($context->layout->root());
+        $free = false;
+        if (PhpFunctions::available('disk_free_space')) {
+            $free = @disk_free_space($context->layout->root());
+        } else {
+            $context->logger->notice('Free disk space cannot be checked: the PHP function disk_free_space() is disabled on this server.');
+        }
         if ($free !== false && $free < self::MIN_FREE_BYTES) {
             throw new PreflightException('Not enough free disk space in the staging directory.', ['free' => Bytes::format((int) $free)]);
         }

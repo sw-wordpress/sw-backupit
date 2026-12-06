@@ -12,10 +12,12 @@ namespace SWBackupIt\Core\Support;
 final class ResourceBudget
 {
     private float $deadline;
+    private readonly bool $canMeasureMemory;
 
     public function __construct(private readonly float $seconds, private readonly int $memoryLimitBytes = 0)
     {
         $this->deadline = microtime(true) + $seconds;
+        $this->canMeasureMemory = $memoryLimitBytes > 0 && PhpFunctions::available('memory_get_usage');
     }
 
     public static function unlimited(): self
@@ -29,7 +31,7 @@ final class ResourceBudget
             return true;
         }
 
-        return $this->memoryLimitBytes > 0 && memory_get_usage(true) >= $this->memoryLimitBytes;
+        return $this->canMeasureMemory && memory_get_usage(true) >= $this->memoryLimitBytes;
     }
 
     public function remainingSeconds(): float

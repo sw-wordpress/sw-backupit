@@ -310,7 +310,8 @@ final class TransferService {
 			);
 			return $attempts >= self::MAX_ATTEMPTS;
 		} catch ( \Throwable $throwable ) {
-			$message = $throwable instanceof SwbiException ? CoreMessages::translate( $throwable->getMessage() ) : __( 'An unexpected error occurred.', 'sw-backupit' );
+			$report  = \SWBackupIt\Core\Log\ErrorReport::fromThrowable( $throwable );
+			$message = $throwable instanceof SwbiException ? CoreMessages::translate( $throwable->getMessage() ) : __( 'An unexpected error occurred.', 'sw-backupit' ) . ' ' . $report->summary();
 			$this->update(
 				$id,
 				array(
@@ -323,6 +324,8 @@ final class TransferService {
 				array(
 					'transfer'  => $id,
 					'exception' => $throwable::class,
+					'error'     => $report->message,
+					'location'  => $report->location(),
 				)
 			);
 			do_action( 'swbi_backup_transfer_failed', (string) $transfer['backup_id'], $message );

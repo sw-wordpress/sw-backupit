@@ -120,6 +120,7 @@ final class Services {
 				$dispatcher = new EventDispatcher( new \SWBackupIt\WordPress\Support\PluginLogger() );
 				( new HookBridge() )->register( $dispatcher );
 				( new LifecycleListener( $this->jobs(), $this->backups(), $this->schedules(), $this->notifier() ) )->register( $dispatcher );
+				( new \SWBackupIt\WordPress\Runner\FailureReporter() )->register( $dispatcher );
 				return $dispatcher;
 			}
 		);

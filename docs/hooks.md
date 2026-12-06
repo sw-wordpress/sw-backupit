@@ -8,7 +8,7 @@ caught, logged and – except for explicit vetoes – ignored.
 |---|---|---|---|
 | `before_backup` | `swbi_before_backup` (+ filter `swbi_allow_before_backup`) | preflight passed, before any data is touched | yes (clean failure `swbi_vetoed`) |
 | `after_backup` | `swbi_after_backup` | job saved as completed | no |
-| `backup_failed` | `swbi_backup_failed` | job saved as failed (also when the watchdog stops a job stalled for 48 h) | no |
+| `backup_failed` | `swbi_backup_failed` | job saved as failed (also when the watchdog stops a job stalled for 48 h); payload `error`, `code` and, from the runner, `report` (redacted class/message/file/line/trace/causes) | no |
 | `before_database_export` / `after_database_export` | `swbi_before_database_export` (+ filter `swbi_allow_…`) / `swbi_after_database_export` | around the database step | before: yes |
 | `before_upload` / `after_upload` | `swbi_before_upload` (+ filter) / `swbi_after_upload` | around uploads to storage targets | before: yes |
 | `before_restore` / `after_restore` / `restore_failed` | `swbi_before_restore` (+ filter) / … | standalone restore engine | before: yes |

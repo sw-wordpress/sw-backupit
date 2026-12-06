@@ -177,6 +177,7 @@ final class Plugin {
 	public function cron_maintain(): void {
 		\SWBackupIt\WordPress\Support\Options::update( self::MAINTENANCE_OPTION, time(), false );
 		WpdbJobEventStore::purge_older_than( (int) Settings::all()['logging']['retention_days'] );
+		Runner\FailureReporter::purge_older_than( (int) Settings::all()['logging']['retention_days'] );
 		Support\AuditLogger::purge_older_than( (int) ( Settings::all()['logging']['audit_retention_days'] ?? 365 ) );
 		( new \SWBackupIt\WordPress\Runner\RestorePreparer() )->cleanup_old();
 		( new \SWBackupIt\WordPress\Runner\HealthMonitor() )->notify();

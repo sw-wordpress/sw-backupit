@@ -4,7 +4,14 @@ Published releases [1.0.0](https://github.com/sw-wordpress/sw-backupit/releases/
 
 ## Unreleased
 
+### Feature
+
+- Show the cause of unexpected backup failures (`swbi_unexpected`): the job error names the PHP error with file and line, the job log keeps the redacted stack trace, and each failed backup writes a report to `<staging>/logs/` plus a line to the PHP error log when `error_log()` is available. Reports follow the job log retention.
+- Add a health check for PHP functions the host has disabled (`disable_functions`), with the effect of each missing function.
+
 ### Bugs
+
+- Keep backups running when the host disables `disk_free_space()`, `readlink()`, `memory_get_usage()` or `getenv()`. Since PHP 8, calling a disabled function throws an error that `@` does not suppress, so these backups failed with `swbi_unexpected`.
 
 - Update the admin development dependency `cross-spawn` to 7.1.0 to fix [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
 

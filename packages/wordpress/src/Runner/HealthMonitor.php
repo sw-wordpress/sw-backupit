@@ -33,7 +33,7 @@ final class HealthMonitor {
 			);
 		}
 		$staging = Settings::staging_dir();
-		$free    = is_dir( $staging ) ? @disk_free_space( $staging ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- unsupported on some hosts.
+		$free    = is_dir( $staging ) && \SWBackupIt\Core\Support\PhpFunctions::available( 'disk_free_space' ) ? @disk_free_space( $staging ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- unsupported on some hosts.
 		if ( false !== $free && $free < self::LOW_DISK_BYTES ) {
 			$issues[] = array(
 				'event'   => 'storage_low',

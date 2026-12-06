@@ -342,7 +342,7 @@ msgid "Open source by Stefan Warnat – free to use, free to change, better toge
 msgstr "Open source di Stefan Warnat – libero da usare, libero da modificare, migliori insieme."
 
 #: packages/wordpress/src/Repository/BackupRepository.php:239
-#: packages/wordpress/src/Runner/TransferService.php:517
+#: packages/wordpress/src/Runner/TransferService.php:520
 msgid "Local staging"
 msgstr "Staging locale"
 
@@ -430,7 +430,7 @@ msgstr "Il backup non ha una copia locale completa. Scaricalo prima da una desti
 
 #: packages/wordpress/src/Rest/BackupsController.php:486
 #: packages/wordpress/src/Rest/BaseController.php:119
-#: packages/wordpress/src/Runner/TransferService.php:313
+#: packages/wordpress/src/Runner/TransferService.php:314
 msgid "An unexpected error occurred."
 msgstr "Si è verificato un errore imprevisto."
 
@@ -457,48 +457,62 @@ msgstr "Conservare subito questa chiave in un luogo sicuro (gestore di password)
 msgid "The key is used by a profile. Change the profile first."
 msgstr "La chiave è utilizzata da un profilo. Modificare prima il profilo."
 
-#: packages/wordpress/src/Rest/HealthController.php:53
+#: packages/wordpress/src/Rest/HealthController.php:55
 msgid "Available"
 msgstr "Disponibile"
 
-#: packages/wordpress/src/Rest/HealthController.php:53
+#: packages/wordpress/src/Rest/HealthController.php:55
 msgid "Missing: backups will fail."
 msgstr "Mancante: i backup non andranno a buon fine."
 
-#: packages/wordpress/src/Rest/HealthController.php:53
+#: packages/wordpress/src/Rest/HealthController.php:55
 msgid "Missing: encryption is unavailable."
 msgstr "Mancante: la crittografia non è disponibile."
 
-#: packages/wordpress/src/Rest/HealthController.php:58
+#: packages/wordpress/src/Rest/HealthController.php:60
+msgid "All required functions are available."
+msgstr "Tutte le funzioni richieste sono disponibili."
+
+#: packages/wordpress/src/Rest/HealthController.php:60
+msgid "PHP functions"
+msgstr "Funzioni PHP"
+
+#. translators: %s: PHP function name
+#: packages/wordpress/src/Rest/HealthController.php:64
+#, php-format
+msgid "PHP function %s() is disabled"
+msgstr "La funzione PHP %s() è disattivata"
+
+#: packages/wordpress/src/Rest/HealthController.php:68
 msgid "Not writable"
 msgstr "Non scrivibile"
 
-#: packages/wordpress/src/Rest/HealthController.php:58
+#: packages/wordpress/src/Rest/HealthController.php:68
 msgid "Staging directory"
 msgstr "Directory di staging"
 
-#: packages/wordpress/src/Rest/HealthController.php:58
+#: packages/wordpress/src/Rest/HealthController.php:68
 msgid "Writable"
 msgstr "Scrivibile"
 
-#: packages/wordpress/src/Rest/HealthController.php:61
+#: packages/wordpress/src/Rest/HealthController.php:71
 msgid "Staging location"
 msgstr "Posizione di staging"
 
-#: packages/wordpress/src/Rest/HealthController.php:61
+#: packages/wordpress/src/Rest/HealthController.php:71
 msgid "The staging directory is inside the web root: unless the web server denies access to it, anyone who knows a file name can download backups including the database. Choose a directory outside the web root in the settings, or deny access in the web server configuration (see the user guide)."
 msgstr "La directory di staging si trova nella radice web: a meno che il server web non ne neghi l'accesso, chiunque conosca un nome di file può scaricare i backup, database compreso. Scegli una directory al di fuori della radice web nelle impostazioni oppure nega l'accesso nella configurazione del server web (vedi la guida utente)."
 
-#: packages/wordpress/src/Rest/HealthController.php:65
+#: packages/wordpress/src/Rest/HealthController.php:75
 msgid "Free disk space"
 msgstr "Spazio libero su disco"
 
-#: packages/wordpress/src/Rest/HealthController.php:70
+#: packages/wordpress/src/Rest/HealthController.php:80
 msgid "WP-Cron only runs when your site receives visitors. For reliable schedules use a real system cron job: * * * * * wp sw-backupit schedule run-due"
 msgstr "WP-Cron viene eseguito solo quando il sito riceve visite. Per pianificazioni affidabili utilizzare un vero cron di sistema: * * * * * wp sw-backupit schedule run-due"
 
 #. translators: %s: schedule names
-#: packages/wordpress/src/Rest/HealthController.php:79
+#: packages/wordpress/src/Rest/HealthController.php:89
 #, php-format
 msgid "Overdue schedules: %s"
 msgstr "Pianificazioni in ritardo: %s"
@@ -794,7 +808,7 @@ msgstr "Il backup di base %s non ha alcuna copia trasferibile."
 msgid "The backup is already being copied or moved."
 msgstr "Il backup è già in fase di copia o spostamento."
 
-#: packages/wordpress/src/Runner/TransferService.php:409
+#: packages/wordpress/src/Runner/TransferService.php:412
 msgid "The backup was copied, but it cannot be removed from the source (immutable storage target or retention lock)."
 msgstr "Il backup è stato copiato, ma non può essere rimosso dalla sorgente (destinazione immutabile o periodo di blocco)."
 
@@ -1672,6 +1686,46 @@ msgstr "La directory di staging si trova nella radice web, dove chiunque potrebb
 #: packages/wordpress/src/Support/Settings.php:129
 msgid "Invalid notification recipient."
 msgstr "Destinatario della notifica non valido."
+
+#: packages/wordpress/src/Support/SystemRequirements.php:56
+msgid "The free disk space is not checked before a backup."
+msgstr "Lo spazio libero su disco non viene verificato prima di un backup."
+
+#: packages/wordpress/src/Support/SystemRequirements.php:58
+msgid "Symbolic link targets are not recorded in backups."
+msgstr "Le destinazioni dei collegamenti simbolici non vengono registrate nei backup."
+
+#: packages/wordpress/src/Support/SystemRequirements.php:60
+msgid "The memory limit of a backup run is not enforced."
+msgstr "Il limite di memoria di un'esecuzione di backup non viene applicato."
+
+#: packages/wordpress/src/Support/SystemRequirements.php:62
+msgid "Downloads of large backups and restore tests may be cut off by the PHP time limit."
+msgstr "I download di backup di grandi dimensioni e i test di ripristino possono essere interrotti dal limite di tempo di PHP."
+
+#: packages/wordpress/src/Support/SystemRequirements.php:64
+msgid "Encryption keys are read from $_ENV/$_SERVER only."
+msgstr "Le chiavi di crittografia vengono lette solo da $_ENV/$_SERVER."
+
+#: packages/wordpress/src/Support/SystemRequirements.php:66
+msgid "Failures are not written to the PHP error log."
+msgstr "Gli errori non vengono scritti nel log degli errori di PHP."
+
+#: packages/wordpress/src/Support/SystemRequirements.php:68
+msgid "Checkpoints are not flushed to disk; a power loss may require a backup to restart."
+msgstr "I checkpoint non vengono forzati su disco; dopo un'interruzione di corrente un backup potrebbe dover ripartire."
+
+#: packages/wordpress/src/Support/SystemRequirements.php:70
+msgid "Plugin updates cannot be installed through the built-in updater."
+msgstr "Gli aggiornamenti del plugin non possono essere installati tramite l'aggiornamento integrato."
+
+#: packages/wordpress/src/Support/SystemRequirements.php:72
+msgid "Temporary update packages are not removed after an interrupted update."
+msgstr "I pacchetti di aggiornamento temporanei non vengono rimossi dopo un aggiornamento interrotto."
+
+#: packages/wordpress/src/Support/SystemRequirements.php:74
+msgid "Backups and restores will fail."
+msgstr "I backup e i ripristini non andranno a buon fine."
 
 #: packages/wordpress/src/Update/Manifest.php:46
 msgid "Release verification failed. The release was not accepted."

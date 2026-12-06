@@ -77,7 +77,7 @@ final class JobStateMachine
     }
 
     /**
-     * @param array{code: string, message: string, retryable: bool} $error
+     * @param array{code: string, message: string, retryable: bool, detail?: string} $error
      */
     public function fail(Job $job, array $error): void
     {

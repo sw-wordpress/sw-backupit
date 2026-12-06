@@ -179,7 +179,7 @@ final class Service {
 		}
 		$file = wp_tempnam( 'swbi-verified-update.zip' );
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Private mode for a temp file WordPress just created.
-		if ( '' === $file || ! chmod( $file, 0600 ) ) {
+		if ( '' === $file || ! \SWBackupIt\Core\Support\PhpFunctions::available( 'chmod' ) || ! chmod( $file, 0600 ) ) {
 			if ( '' !== $file ) {
 				wp_delete_file( $file );
 			}
@@ -194,13 +194,15 @@ final class Service {
 			return $result;
 		}
 		// Core consumes the archive during this request. Clean up even on an interrupted upgrade.
-		register_shutdown_function(
-			static function () use ( $file ): void {
-				if ( is_file( $file ) ) {
-					wp_delete_file( $file );
+		if ( \SWBackupIt\Core\Support\PhpFunctions::available( 'register_shutdown_function' ) ) {
+			register_shutdown_function(
+				static function () use ( $file ): void {
+					if ( is_file( $file ) ) {
+						wp_delete_file( $file );
+					}
 				}
-			}
-		);
+			);
+		}
 		return $file;
 	}
 

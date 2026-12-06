@@ -19,6 +19,7 @@ use SWBackupIt\Core\Exception\SwbiException;
 use SWBackupIt\Core\Job\Job;
 use SWBackupIt\Core\Job\JobRepositoryInterface;
 use SWBackupIt\Core\Job\JobStateMachine;
+use SWBackupIt\Core\Log\ErrorReport;
 use SWBackupIt\Core\Log\JobEventStoreInterface;
 use SWBackupIt\Core\Log\JobLogger;
 use SWBackupIt\Core\Retention\BackupCatalogInterface;
@@ -38,6 +39,9 @@ use Throwable;
 final class BackupRunner
 {
     public const MAX_RETRIES = 3;
+
+    /** Stable, translatable message of errors that are no SwbiException; the specifics go into the error's detail. */
+    public const UNEXPECTED = 'An unexpected error occurred.';
 
     /** @var list<BackupStepInterface> Steps in execution order. */
     private array $steps;
@@ -166,7 +170,7 @@ final class BackupRunner
                 return new TickResult($job->status, true, 'step continues in next tick');
             }
         } catch (ListenerVetoException $exception) {
-            return $this->fail($job, $logger, $commit, 'swbi_vetoed', $exception->getMessage(), false, $exception);
+            return $this->fail($job, $commit, ['code' => 'swbi_vetoed', 'message' => $exception->getMessage(), 'retryable' => false], $exception);
         } catch (JobLockedException $exception) {
             throw $exception;
         } catch (Throwable $throwable) {
@@ -218,9 +222,17 @@ final class BackupRunner
     private function handleFailure(Job $job, JobLogger $logger, \Closure $commit, Throwable $throwable): TickResult
     {
         $retryable = $throwable instanceof SwbiException && $throwable->isRetryable();
-        $message = $throwable instanceof SwbiException ? $throwable->getMessage() : 'An unexpected error occurred.';
+        $report = ErrorReport::fromThrowable($throwable);
+        $unexpected = !$throwable instanceof SwbiException;
+        $message = $unexpected ? self::UNEXPECTED : $throwable->getMessage();
         $context = $throwable instanceof SwbiException ? $throwable->context() : [];
-        $logger->error($message, $context + ['exception' => $throwable::class]);
+        // Unexpected errors carry their own message, location and trace: the job log is only visible to administrators.
+        $logger->error($message, $context + ['exception' => $throwable::class] + ($unexpected || $report->causes !== [] ? [
+            'error' => $report->message,
+            'location' => $report->location(),
+            'causes' => $report->causes,
+            'trace' => $report->trace,
+        ] : []));
 
         if ($retryable && $job->retryCount < self::MAX_RETRIES) {
             $job->retryCount++;
@@ -238,17 +250,31 @@ final class BackupRunner
             return new TickResult(JobStatus::RetryWaiting, false, 'retry scheduled');
         }
 
-        return $this->fail($job, $logger, $commit, $throwable instanceof SwbiException ? 'swbi_' . $this->codeFor($throwable) : 'swbi_unexpected', $message, $retryable, $throwable);
+        $error = ['code' => $unexpected ? 'swbi_unexpected' : 'swbi_' . $this->codeFor($throwable), 'message' => $message, 'retryable' => $retryable];
+        if ($unexpected) {
+            $error['detail'] = $report->summary();
+        }
+
+        return $this->fail($job, $commit, $error, $throwable, $report);
     }
 
-    private function fail(Job $job, JobLogger $logger, \Closure $commit, string $code, string $message, bool $retryable, Throwable $cause): TickResult
+    /**
+     * @param array{code: string, message: string, retryable: bool, detail?: string} $error
+     */
+    private function fail(Job $job, \Closure $commit, array $error, Throwable $cause, ?ErrorReport $report = null): TickResult
     {
         if (!$job->status->canTransitionTo(JobStatus::Failed)) {
             $job->status = JobStatus::Preparing;
         }
-        $this->machine->fail($job, ['code' => $code, 'message' => $message, 'retryable' => $retryable]);
+        $this->machine->fail($job, $error);
         $commit();
-        $this->dispatcher->dispatch(Events::BACKUP_FAILED, ['job_id' => $job->id, 'backup_id' => $job->backupId, 'error' => $message, 'code' => $code]);
+        $this->dispatcher->dispatch(Events::BACKUP_FAILED, [
+            'job_id' => $job->id,
+            'backup_id' => $job->backupId,
+            'error' => $error['message'] . (isset($error['detail']) ? ' ' . $error['detail'] : ''),
+            'code' => $error['code'],
+            'report' => ($report ?? ErrorReport::fromThrowable($cause))->toArray(),
+        ]);
 
         return new TickResult(JobStatus::Failed, false, $cause::class);
     }

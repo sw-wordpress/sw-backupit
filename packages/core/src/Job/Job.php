@@ -24,7 +24,7 @@ final class Job
     public DateTimeImmutable $updatedAt;
     public ?DateTimeImmutable $finishedAt = null;
     public JobProgress $progress;
-    /** @var array{code: string, message: string, retryable: bool}|null */
+    /** @var array{code: string, message: string, retryable: bool, detail?: string}|null detail: technical specifics of an unexpected error. */
     public ?array $error = null;
     /** @var array<string, array<string, mixed>> Checkpoint data keyed by step id. */
     public array $checkpoints = [];
@@ -152,6 +152,9 @@ final class Job
                 'message' => (string) $error['message'],
                 'retryable' => (bool) ($error['retryable'] ?? false),
             ];
+            if (isset($error['detail']) && is_string($error['detail']) && $error['detail'] !== '') {
+                $job->error['detail'] = $error['detail'];
+            }
         }
         $job->checkpoints = is_array($data['checkpoints'] ?? null) ? $data['checkpoints'] : [];
         $job->completedSteps = array_values(array_filter(

@@ -31,6 +31,7 @@ Run it as the appropriate hosting user and replace the path. Select system mode 
 | --- | --- |
 | No menu or an action is unavailable | Use the correct administrator/backup permission; on multisite open Network Admin. Check PHP/WordPress requirements and that you installed the built release, not a source archive. |
 | No scheduled backup | Schedule enabled, correct profile/timezone, **Next run**, dashboard cron warning and functioning WP/system cron. A saved schedule alone does not run the server's cron. |
+| Backup fails with `swbi_unexpected` | The job error names the PHP error with file and line. For the stack trace, read the job log or the report in `<staging>/logs/` (also referenced in the PHP error log). `Call to undefined function …` usually means the host disabled that function: the dashboard health check lists disabled functions and their effect. |
 | Job stops progressing | Wait about a minute for the lease/watchdog. Open **Jobs**, inspect phase/log and available **Pause**, **Resume** or **Retry** actions. Fix the cause before retrying a failed job. Browser driving helps only while the tab remains visible. |
 | Public staging error or permission denied | Select a private writable absolute path. Check hosting ownership/permissions and disk space rather than making the backup directory public. |
 | Memory/time limit errors | Review profile/global work-unit limits and database batch size; reduce them to fit hosting limits. Remote uploads still need local staging space. |

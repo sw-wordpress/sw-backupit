@@ -227,7 +227,7 @@ Changing a credentialed SFTP target's host, port, username or host-key settings 
 `swbi_invalid_param` (400, with `data.params`), `swbi_confirmation_required` (400), `swbi_not_found` (404), `swbi_conflict` (409), `swbi_not_implemented`/`swbi_use_wizard` (501), `swbi_storage_error` (502), `swbi_vetoed`/`swbi_integrity`/`swbi_transient`… appear in `job.error.code`.
 
 ## Corrections / clarifications
-* `job.error` is `null` or an object `{ "code": "swbi_integrity", "message": "…", "retryable": false }`; `last_failure.error` in the health report is the message string.
+* `job.error` is `null` or an object `{ "code": "swbi_integrity", "message": "…", "retryable": false }`; for `swbi_unexpected` it adds `detail` (`Class: message (file:line)`, redacted, English) and `message` already ends with that detail. `last_failure.error` in the health report is the message string.
 * Backup `status` is `complete | verified | corrupt` (there is no `incomplete` state in the catalog: incomplete backups are never registered).
 * There are no restore jobs: restore runs in the standalone wizard/CLI. `POST /backups/{id}/restore` always returns `501 swbi_use_wizard`.
 * Encryption key ids match `^[A-Za-z0-9._-]{1,64}$`; `DELETE /encryption-keys/{id}` answers `409 swbi_conflict` while a profile uses the key.

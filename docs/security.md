@@ -22,7 +22,7 @@ Backups contain credentials, personal data and `wp-config.php`. They are treated
 | Lost audit trail | append-only audit table (create/download/delete/restore/config changes), no secrets, only `REMOTE_ADDR` as source address | WP `EnterprisePhaseTest::test_audit_log…` |
 | Accidental deletion of replicas | retention never deletes protected/needed backups or immutable/lock-period targets; a failing target keeps the backup; S3 Object Lock optional | `RetentionTest`, WP `test_immutable…` |
 | Pre-update hook loops/blocking | lock + recency window + 20 s wait limit, blocks only when explicitly configured | WP `test_pre_update_backup…` |
-| Secrets in logs | `Redactor` removes secret-like keys and URL credentials from all job events | `JobEngineTest::testEventLogIsBoundedAndRedacted` |
+| Secrets in logs | `Redactor` removes secret-like keys, URL credentials and inline `password=…`/`token: …` values from all job events and error reports; stack traces never contain arguments; failure reports live in `<staging>/logs/` (`.htaccess`/`index.php`, job log retention) | `JobEngineTest::testEventLogIsBoundedAndRedacted`, `ErrorReportTest` |
 | Stored credentials | storage-target credentials encrypted with libsodium secretbox (key option + WP salts). Honest limit: an attacker who can read the DB *and* `wp-config.php` can decrypt them | `PluginTest::test_secrets_roundtrip` |
 | Hook misuse | before_* events may veto (blocking), all others are isolated; no shell commands can be configured from the UI | `JobEngineTest` hook tests |
 | Restore code execution | restored PHP files are never included/executed by the restore; `wp-config.php` is edited as text | `WpConfigEditor` |

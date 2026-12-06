@@ -15,6 +15,16 @@ use SWBackupIt\Core\Job\Job;
 final class JobPresenter {
 
 	/**
+	 * Translated job error message; unexpected errors get their technical detail appended (class, message, location).
+	 *
+	 * @param array{code: string, message: string, retryable: bool, detail?: string} $error Job error.
+	 */
+	public static function error_message( array $error ): string {
+		$message = \SWBackupIt\WordPress\Support\CoreMessages::translate( $error['message'] );
+		return isset( $error['detail'] ) && '' !== $error['detail'] ? $message . ' ' . $error['detail'] : $message;
+	}
+
+	/**
 	 * @return array<string, mixed>
 	 */
 	public static function to_rest( Job $job ): array {
@@ -55,7 +65,7 @@ final class JobPresenter {
 				),
 				'targets'           => $progress->targets,
 			),
-			'error'          => null === $job->error ? null : array_merge( $job->error, array( 'message' => \SWBackupIt\WordPress\Support\CoreMessages::translate( $job->error['message'] ) ) ),
+			'error'          => null === $job->error ? null : array_merge( $job->error, array( 'message' => self::error_message( $job->error ) ) ),
 			'warnings_count' => $job->warningsCount,
 			'retry_count'    => $job->retryCount,
 			'next_retry_at'  => $format( $job->nextRetryAt ),

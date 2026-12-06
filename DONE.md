@@ -138,3 +138,6 @@ See `docs/implementation-plan.md` and `docs/architecture.md`: NDJSON index (no p
 
 ## 2026-11-24 – Delegated permissions
 - Require download rights for transfers, storage rights for copying assigned destinations, run rights for enabled schedules, and credential replacement when changing an SFTP server or login.
+
+## 2026-12-06 – Diagnosable unexpected failures
+- `swbi_unexpected` keeps the PHP error (class, message, file:line) in `job.error.detail`/message, the redacted trace in the job log, a report file in `<staging>/logs/` and a PHP error-log line. Disabled `disk_free_space`/`readlink`/`memory_get_usage`/`getenv`/`error_log` no longer break backups; the health check lists disabled functions (`SystemRequirements`, kept in sync by `SystemRequirementsTest`).

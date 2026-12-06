@@ -317,6 +317,78 @@ final class JobEngineTest extends TestCase
         self::assertStringContainsString('outside the WordPress directory', (string) $this->repository->find($job->id)->error['message']);
     }
 
+    public function testUnexpectedErrorsKeepTheirMessageLocationAndTrace(): void
+    {
+        $broken = new class () implements BackupStepInterface {
+            public function step(): Step
+            {
+                return Step::Upload;
+            }
+
+            public function applies(BackupProfile $profile): bool
+            {
+                return true;
+            }
+
+            public function run(BackupContext $context): StepOutcome
+            {
+                throw new \Error('Call to undefined function disk_free_space()', 0, new \PDOException('connect failed password=hunter2'));
+            }
+        };
+        $runner = $this->setUpFilesBackup([], [$broken]);
+        $payloads = [];
+        $this->dispatcher->listen(Events::BACKUP_FAILED, static function (array $payload) use (&$payloads): void {
+            $payloads[] = $payload;
+        });
+        $job = $this->newJob();
+        self::assertSame(JobStatus::Failed, $runner->runToCompletion($job->id, 5.0));
+
+        $error = $this->repository->find($job->id)->error;
+        self::assertSame('swbi_unexpected', $error['code'] ?? null);
+        self::assertSame(\SWBackupIt\Core\Backup\BackupRunner::UNEXPECTED, $error['message'] ?? null);
+        self::assertStringStartsWith('Error: Call to undefined function disk_free_space() (tests/Integration/JobEngineTest.php:', $error['detail'] ?? '');
+
+        self::assertCount(1, $payloads);
+        self::assertSame('swbi_unexpected', $payloads[0]['code']);
+        self::assertStringContainsString('Call to undefined function disk_free_space()', $payloads[0]['error']);
+        self::assertSame(\Error::class, $payloads[0]['report']['class']);
+        self::assertNotSame([], $payloads[0]['report']['trace']);
+
+        $events = (new FileJobEventStore($this->jobsDir))->read($job->id, 0, 1000, 'error')['items'];
+        $last = end($events);
+        self::assertIsArray($last);
+        self::assertSame(\Error::class, $last['context']['exception']);
+        self::assertSame('Call to undefined function disk_free_space()', $last['context']['error']);
+        self::assertStringStartsWith('tests/Integration/JobEngineTest.php:', $last['context']['location']);
+        self::assertNotSame([], $last['context']['trace']);
+        self::assertStringNotContainsString('hunter2', (string) json_encode($last));
+    }
+
+    public function testKnownErrorsKeepTheirMessageWithoutDetail(): void
+    {
+        $runner = $this->setUpFilesBackup(['external_paths' => ['/etc']]);
+        $job = $this->newJob();
+        $runner->runToCompletion($job->id, 0.0);
+        $error = $this->repository->find($job->id)->error;
+        self::assertArrayNotHasKey('detail', $error ?? []);
+        $copy = \SWBackupIt\Core\Job\Job::fromArray(['error' => ['code' => 'swbi_unexpected', 'message' => 'm', 'detail' => 'd']] + $this->repository->find($job->id)->toArray());
+        self::assertSame('d', $copy->error['detail'] ?? null);
+    }
+
+    public function testBackupSucceedsWhenOptionalFunctionsAreDisabled(): void
+    {
+        $script = dirname(__DIR__) . '/Support/disabled-functions-backup.php';
+        $disabled = 'disk_free_space,readlink,memory_get_usage,getenv,error_log';
+        $output = [];
+        $code = 0;
+        exec(escapeshellarg(PHP_BINARY) . ' -d disable_functions=' . $disabled . ' ' . escapeshellarg($script) . ' 2>&1', $output, $code);
+        $text = implode("\n", $output);
+        self::assertSame(0, $code, $text);
+        self::assertStringContainsString('status=completed', $text);
+        self::assertStringContainsString('unavailable=disk_free_space,readlink,memory_get_usage,getenv,error_log', $text);
+        self::assertStringContainsString('disk_free_space() is disabled', $text);
+    }
+
     public function testEventLogIsBoundedAndRedacted(): void
     {
         $dir = $this->makeTempDir();

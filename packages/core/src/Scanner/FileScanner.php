@@ -7,6 +7,7 @@ namespace SWBackupIt\Core\Scanner;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use SWBackupIt\Core\Exception\SwbiException;
+use SWBackupIt\Core\Support\PhpFunctions;
 use SWBackupIt\Core\Support\ResourceBudget;
 
 /**
@@ -153,7 +154,7 @@ final class FileScanner
         }
         $mode = $stat['mode'] & 0777;
         if ($isLink) {
-            $target = @readlink($absolute);
+            $target = PhpFunctions::available('readlink') ? @readlink($absolute) : false;
             $writer->append([
                 'p' => $relative, 't' => 'l', 's' => 0, 'm' => $stat['mtime'], 'mode' => $mode,
                 'lt' => $target === false ? '' : $target, 'st' => 'ok',

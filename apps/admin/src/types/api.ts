@@ -195,8 +195,8 @@ export interface Job {
   updated_at: string;
   finished_at: string | null;
   progress: JobProgress;
-  /** Plain message, or `{code, message}` (codes such as swbi_vetoed, swbi_integrity). */
-  error: string | { code?: string; message?: string; retryable?: boolean } | null;
+  /** Plain message, or `{code, message}` (codes such as swbi_vetoed, swbi_integrity); swbi_unexpected adds `detail`. */
+  error: string | { code?: string; message?: string; retryable?: boolean; detail?: string } | null;
   warnings_count: number;
   retry_count: number;
   backup_id: string | null;

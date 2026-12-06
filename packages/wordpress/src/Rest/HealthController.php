@@ -9,9 +9,11 @@ declare(strict_types=1);
 
 namespace SWBackupIt\WordPress\Rest;
 
+use SWBackupIt\Core\Support\PhpFunctions;
 use SWBackupIt\WordPress\Runner\CronManager;
 use SWBackupIt\WordPress\Support\Capabilities;
 use SWBackupIt\WordPress\Support\Settings;
+use SWBackupIt\WordPress\Support\SystemRequirements;
 use SWBackupIt\WordPress\Support\Time;
 
 final class HealthController extends BaseController {
@@ -53,6 +55,14 @@ final class HealthController extends BaseController {
 				$loaded ? __( 'Available', 'sw-backupit' ) : ( 'sodium' === $extension ? __( 'Missing: encryption is unavailable.', 'sw-backupit' ) : __( 'Missing: backups will fail.', 'sw-backupit' ) )
 			);
 		}
+		$missing = SystemRequirements::missing_functions();
+		if ( array() === $missing ) {
+			$add( 'php_functions', __( 'PHP functions', 'sw-backupit' ), 'ok', __( 'All required functions are available.', 'sw-backupit' ) );
+		}
+		foreach ( $missing as $function ) {
+			/* translators: %s: PHP function name */
+			$add( 'php_function_' . $function['function'], sprintf( __( 'PHP function %s() is disabled', 'sw-backupit' ), $function['function'] ), $function['status'], $function['message'] );
+		}
 		$staging  = Settings::staging_dir();
 		$writable = is_dir( $staging ) ? wp_is_writable( $staging ) : wp_is_writable( dirname( $staging ) );
 		$add( 'staging_writable', __( 'Staging directory', 'sw-backupit' ), $writable ? 'ok' : 'error', $writable ? __( 'Writable', 'sw-backupit' ) : __( 'Not writable', 'sw-backupit' ) );
@@ -60,7 +70,7 @@ final class HealthController extends BaseController {
 			// An error, not a warning: .htaccess/web.config only protect on Apache/IIS; nginx and others serve the files.
 			$add( 'staging_public', __( 'Staging location', 'sw-backupit' ), 'error', __( 'The staging directory is inside the web root: unless the web server denies access to it, anyone who knows a file name can download backups including the database. Choose a directory outside the web root in the settings, or deny access in the web server configuration (see the user guide).', 'sw-backupit' ) );
 		}
-		$free = is_dir( $staging ) ? @disk_free_space( $staging ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- unsupported on some hosts, handled below.
+		$free = is_dir( $staging ) && PhpFunctions::available( 'disk_free_space' ) ? @disk_free_space( $staging ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- unsupported on some hosts, handled below.
 		if ( false !== $free ) {
 			$add( 'disk', __( 'Free disk space', 'sw-backupit' ), $free < 536870912 ? 'warning' : 'ok', size_format( (float) $free ) );
 		}
@@ -103,7 +113,7 @@ final class HealthController extends BaseController {
 				'last_failure'    => array() === $failed ? null : array(
 					'job_id'      => $failed[0]->id,
 					'finished_at' => $failed[0]->finishedAt?->format( 'Y-m-d\TH:i:s\Z' ),
-					'error'       => $failed[0]->error['message'] ?? '',
+					'error'       => null === $failed[0]->error ? '' : JobPresenter::error_message( $failed[0]->error ),
 				),
 				'next_run'        => null === $next ? null : array(
 					'schedule_id'   => (int) $next['id'],

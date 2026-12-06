@@ -37,6 +37,12 @@ final class Redactor
     {
         // URLs with embedded credentials: scheme://user:pass@host
         $value = preg_replace('#(://[^/\s:@]+):[^@/\s]+@#', '$1:[redacted]@', $value) ?? $value;
+        // Inline assignments in exception messages and DSNs: password=..., token: "...", api_key='...'
+        $value = preg_replace(
+            '/\b(pass(?:word|wd|phrase)?|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key)(\s*[=:]\s*)("[^"]*"|\'[^\']*\'|[^\s;,&)]+)/i',
+            '$1$2[redacted]',
+            $value,
+        ) ?? $value;
 
         return mb_substr($value, 0, 2000);
     }
