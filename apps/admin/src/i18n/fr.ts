@@ -898,6 +898,22 @@ const fr: Schema = {
     deleteConsequence1: "Les profils utilisant cette destination n'y stockeront plus rien.",
     deleteConsequence2: 'Les sauvegardes déjà stockées restent en place mais ne sont plus gérées.',
     deleted: 'Destination de stockage supprimée.',
+    restoreScript: {
+      open: 'Script de restauration',
+      title: 'Écrire le script de restauration',
+      intro:
+        'Écrit la restauration en un seul fichier backupit-restore.php à la racine de cette cible de stockage. Copiez-la avec les paquets de récupération dans le répertoire web du nouveau serveur et ouvrez-la dans le navigateur.',
+      warning:
+        'Le mot de passe protège le script de restauration. Il n’est enregistré dans le fichier que sous forme de hachage SHA-256 et ne peut plus être affiché. Si la cible de stockage est accessible par le web, le script peut y être ouvert immédiatement.',
+      password: 'Mot de passe',
+      passwordHint: 'Au moins {n} caractères.',
+      confirm: 'Répéter le mot de passe',
+      tooShort: 'Le mot de passe doit comporter au moins {n} caractères.',
+      mismatch: 'Les mots de passe ne correspondent pas.',
+      write: 'Écrire sur la cible de stockage',
+      written: 'Script de restauration écrit.',
+      next: 'Connectez-vous au script de restauration avec ce mot de passe. Un fichier backupit-restore.php existant a été remplacé.',
+    },
     discover: {
       download: 'Télécharger les données dans la zone de préparation locale',
       downloadHint: 'Sans cette option, la sauvegarde est seulement enregistrée dans le catalogue.',

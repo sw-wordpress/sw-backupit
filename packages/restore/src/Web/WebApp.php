@@ -61,7 +61,7 @@ final class WebApp
         $session = $this->auth->session($sessionId);
 
         if ($session === null) {
-            return $action === 'login' && $request->method === 'POST' ? $this->login($request) : new WebResponse(200, View::login('', $this->tokenFileName()));
+            return $action === 'login' && $request->method === 'POST' ? $this->login($request) : $this->loginPage(200, '');
         }
         // Everything below needs a session; every POST also needs the CSRF token.
         if ($request->method === 'POST') {
@@ -92,13 +92,16 @@ final class WebApp
 
     private function login(WebRequest $request): WebResponse
     {
-        $result = $this->auth->login($request->post('token'));
+        $password = $this->auth->isPasswordMode();
+        $result = $this->auth->login($request->post($password ? 'password' : 'token'));
         if (!$result['ok']) {
-            $message = $result['retryAfter'] > 0
-                ? View::t('Too many failed attempts. Try again in %d minutes.', (int) ceil($result['retryAfter'] / 60))
-                : View::t('The token is not valid.');
+            $message = match (true) {
+                $result['retryAfter'] > 0 => View::t('Too many failed attempts. Try again in %d minutes.', (int) ceil($result['retryAfter'] / 60)),
+                $password => View::t('The password is not valid.'),
+                default => View::t('The token is not valid.'),
+            };
 
-            return new WebResponse($result['retryAfter'] > 0 ? 429 : 401, View::login($message, $this->tokenFileName()));
+            return $this->loginPage($result['retryAfter'] > 0 ? 429 : 401, $message);
         }
         $response = WebResponse::redirect('?');
         $response->cookies[] = $this->auth->cookie($result['sessionId'], $request->isHttps());
@@ -110,7 +113,12 @@ final class WebApp
     {
         $this->auth->destroy($sessionId);
 
-        return new WebResponse(200, View::login(View::t('You were signed out.'), $this->tokenFileName()));
+        return $this->loginPage(200, View::t('You were signed out.'));
+    }
+
+    private function loginPage(int $status, string $message): WebResponse
+    {
+        return new WebResponse($status, View::login($message, $this->tokenFileName(), $this->auth->isPasswordMode()));
     }
 
     /**

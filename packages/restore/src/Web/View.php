@@ -142,9 +142,17 @@ final class View
         return self::page(self::t('Error'), '<p class="error">' . self::e($message) . '</p><p><a href="?">' . self::e(self::t('Back')) . '</a></p>', $session);
     }
 
-    public static function login(string $message = '', string $tokenFile = ''): string
+    public static function login(string $message = '', string $tokenFile = '', bool $password = false): string
     {
         $note = $message === '' ? '' : '<p class="error" role="alert">' . self::e($message) . '</p>';
+        if ($password) {
+            return self::page(self::t('Sign in'), $note
+                . '<p>' . self::e(self::t('Enter the password that was set when this restore script was written to the storage target.'))
+                . '</p>'
+                . '<form method="post" action="?a=login"><label>' . self::e(self::t('Password'))
+                . '<input type="password" name="password" required autofocus autocomplete="current-password"></label>'
+                . '<button class="primary">' . self::e(self::t('Sign in')) . '</button></form>', null);
+        }
         $hint = $tokenFile === ''
             ? '<p>' . self::e(self::t('Enter the one-time restore token that was displayed when the restore was prepared.')) . '</p>'
             : '<p>' . self::e(self::t('The restore token was written to the file %s next to this script. Open it via FTP or the file manager of your host and enter the code. Delete the file to receive a new code.', $tokenFile)) . '</p>';

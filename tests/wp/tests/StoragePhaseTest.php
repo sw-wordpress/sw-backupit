@@ -147,6 +147,50 @@ class StoragePhaseTest extends WP_UnitTestCase {
 		$this->assertSame( 400, $this->request( 'PUT', $route, array( 'config' => array_replace( $plain, array( 'encryption' => 'tls' ) ) ) )->get_status() );
 	}
 
+	public function test_restore_script_is_written_to_the_target_with_the_password_hash_only(): void {
+		$target = $this->request( 'POST', '/storage-targets', array( 'name' => 'Webspace', 'type' => 'local', 'config' => array( 'path' => $this->remote ) ) )->get_data();
+		$route  = '/storage-targets/' . $target['id'] . '/restore-script';
+		$short  = $this->request( 'POST', $route, array( 'password' => 'too short' ) );
+		$this->assertSame( 400, $short->get_status() );
+		$this->assertArrayHasKey( 'password', $short->as_error()->get_error_data()['params'] );
+		$this->assertSame( 400, $this->request( 'POST', $route, array( 'password' => array( 'x' ) ) )->get_status() );
+		$this->assertFileDoesNotExist( $this->remote . '/backupit-restore.php' );
+		$this->assertSame( 404, $this->request( 'POST', '/storage-targets/999999/restore-script', array( 'password' => 'correct horse battery' ) )->get_status() );
+
+		$audits = array();
+		add_action(
+			'swbi_restore_script_written',
+			static function ( ...$args ) use ( &$audits ) {
+				$audits[] = $args;
+			},
+			10,
+			2
+		);
+		$written = $this->request( 'POST', $route, array( 'password' => 'correct horse battery' ) );
+		$this->assertSame( 201, $written->get_status(), (string) wp_json_encode( $written->get_data() ) );
+		$data = $written->get_data();
+		$this->assertSame( 'backupit-restore.php', $data['path'] );
+		$file = (string) file_get_contents( $this->remote . '/backupit-restore.php' );
+		$this->assertSame( strlen( $file ), $data['size_bytes'] );
+		$this->assertSame( hash( 'sha256', $file ), $data['sha256'] );
+		$this->assertStringContainsString( "define('SWBI_SINGLE_PASSWORD_SHA256', '" . hash( 'sha256', 'correct horse battery' ) . "');", $file );
+		$this->assertStringContainsString( "define('SWBI_SINGLE_VERSION', '" . SWBACKUPIT_VERSION . "');", $file );
+		$this->assertStringNotContainsString( 'correct horse battery', $file . wp_json_encode( $data ) );
+		$this->assertSame( array( array( (string) $target['id'], 'backupit-restore.php' ) ), $audits );
+		$this->assertSame( array(), glob( $this->staging . '/tmp/restore-script-*' ) ?: array(), 'the scratch copy is removed' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertSame( 403, $this->request( 'POST', $route, array( 'password' => 'correct horse battery' ) )->get_status() );
+	}
+
+	public function test_restore_script_reports_storage_failures(): void {
+		$target = $this->request( 'POST', '/storage-targets', array( 'name' => 'Broken', 'type' => 'local', 'config' => array( 'path' => $this->remote ) ) )->get_data();
+		wp_mkdir_p( $this->remote . '/backupit-restore.php/blocked' );
+		$failed = $this->request( 'POST', '/storage-targets/' . $target['id'] . '/restore-script', array( 'password' => 'correct horse battery' ) );
+		$this->assertSame( 502, $failed->get_status() );
+		$this->assertSame( array(), glob( $this->staging . '/tmp/restore-script-*' ) ?: array() );
+	}
+
 	public function test_subscribers_cannot_manage_storage_or_keys(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
 		$this->assertSame( 403, $this->request( 'POST', '/storage-targets', array( 'name' => 'x', 'type' => 'local', 'config' => array( 'path' => $this->remote ) ) )->get_status() );

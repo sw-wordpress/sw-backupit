@@ -894,6 +894,22 @@ const it: Schema = {
       'I profili che utilizzano questa destinazione non vi salveranno più i dati.',
     deleteConsequence2: 'I backup già memorizzati rimangono dove sono ma non vengono più gestiti.',
     deleted: 'Destinazione di archiviazione eliminata.',
+    restoreScript: {
+      open: 'Script di ripristino',
+      title: 'Scrivi script di ripristino',
+      intro:
+        'Scrive il ripristino in un unico file backupit-restore.php nella radice di questa destinazione di archiviazione. Copialo insieme ai pacchetti di recupero nella directory web del nuovo server e aprilo nel browser.',
+      warning:
+        'La password protegge lo script di ripristino. Viene salvata nel file solo come hash SHA-256 e non può essere mostrata di nuovo. Se la destinazione di archiviazione è raggiungibile dal web, lo script può essere aperto lì immediatamente.',
+      password: 'Password',
+      passwordHint: 'Almeno {n} caratteri.',
+      confirm: 'Ripeti la password',
+      tooShort: 'La password deve avere almeno {n} caratteri.',
+      mismatch: 'Le password non coincidono.',
+      write: 'Scrivi sulla destinazione',
+      written: 'Script di ripristino scritto.',
+      next: 'Accedi allo script di ripristino con questa password. Un file backupit-restore.php esistente è stato sostituito.',
+    },
     discover: {
       download: "Scarica i dati nell'area di staging locale",
       downloadHint: 'Senza questa opzione il backup viene solo registrato nel catalogo.',

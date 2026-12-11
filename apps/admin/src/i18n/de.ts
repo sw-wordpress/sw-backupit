@@ -892,6 +892,22 @@ const de = {
     deleteConsequence2:
       'Bereits abgelegte Backups bleiben am Ort bestehen, sind aber nicht mehr verwaltet.',
     deleted: 'Speicherziel gelöscht.',
+    restoreScript: {
+      open: 'Restore-Script',
+      title: 'Restore-Script schreiben',
+      intro:
+        'Schreibt den Einzeldatei-Restore backupit-restore.php in das Stammverzeichnis dieses Speicherziels. Kopieren Sie ihn zusammen mit den Recovery-Paketen in das Webverzeichnis des neuen Servers und öffnen Sie ihn im Browser.',
+      warning:
+        'Das Passwort schützt das Restore-Script. Es steht nur als SHA-256-Hash in der Datei und kann nicht erneut angezeigt werden. Ist das Speicherziel über das Web erreichbar, kann das Script dort sofort aufgerufen werden.',
+      password: 'Passwort',
+      passwordHint: 'Mindestens {n} Zeichen.',
+      confirm: 'Passwort wiederholen',
+      tooShort: 'Das Passwort benötigt mindestens {n} Zeichen.',
+      mismatch: 'Die Passwörter stimmen nicht überein.',
+      write: 'Auf Speicherziel schreiben',
+      written: 'Restore-Script geschrieben.',
+      next: 'Melden Sie sich mit diesem Passwort am Restore-Script an. Eine vorhandene backupit-restore.php wurde ersetzt.',
+    },
     discover: {
       download: 'Daten in den lokalen Staging-Bereich herunterladen',
       downloadHint: 'Ohne diese Option wird das Backup nur im Katalog registriert.',

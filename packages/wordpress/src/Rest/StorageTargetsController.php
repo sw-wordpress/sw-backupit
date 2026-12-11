@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace SWBackupIt\WordPress\Rest;
 
+use SWBackupIt\Core\Archive\SingleFileRestoreBuilder;
 use SWBackupIt\Core\Exception\ConfigurationException;
 use SWBackupIt\Core\Exception\SwbiException;
 use SWBackupIt\Core\Storage\BackupDownloader;
@@ -18,7 +19,9 @@ use SWBackupIt\Core\Storage\RemoteCatalog;
 use SWBackupIt\Core\Storage\StorageFactory;
 use SWBackupIt\Core\Support\AtomicFile;
 use SWBackupIt\Core\Support\PathGuard;
+use SWBackupIt\WordPress\Runner\RestoreScriptWriter;
 use SWBackupIt\WordPress\Support\Capabilities;
+use SWBackupIt\WordPress\Support\CoreMessages;
 use SWBackupIt\WordPress\Support\Settings;
 
 final class StorageTargetsController extends BaseController {
@@ -72,9 +75,10 @@ final class StorageTargetsController extends BaseController {
 			)
 		);
 		foreach ( array(
-			'test'     => array( \WP_REST_Server::CREATABLE, 'test', Capabilities::MANAGE_STORAGE ),
-			'discover' => array( \WP_REST_Server::READABLE, 'discover', Capabilities::MANAGE_STORAGE ),
-			'import'   => array( \WP_REST_Server::CREATABLE, 'import', Capabilities::MANAGE_STORAGE ),
+			'test'           => array( \WP_REST_Server::CREATABLE, 'test', Capabilities::MANAGE_STORAGE ),
+			'discover'       => array( \WP_REST_Server::READABLE, 'discover', Capabilities::MANAGE_STORAGE ),
+			'import'         => array( \WP_REST_Server::CREATABLE, 'import', Capabilities::MANAGE_STORAGE ),
+			'restore-script' => array( \WP_REST_Server::CREATABLE, 'write_restore_script', Capabilities::MANAGE_STORAGE ),
 		) as $route => [ $method, $callback, $capability ] ) {
 			register_rest_route(
 				self::NAMESPACE,
@@ -240,6 +244,34 @@ final class StorageTargetsController extends BaseController {
 		}
 		do_action( 'swbi_backups_imported', $target_id, 'imported ' . $imported );
 		return new \WP_REST_Response( array( 'imported' => $imported ) );
+	}
+
+	/**
+	 * Writes the password protected single-file restore (backupit-restore.php) to the root of the storage target.
+	 * The password is only hashed (SHA-256) into the file; it is never stored, logged or returned.
+	 */
+	public function write_restore_script( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		$target_id = (int) $request['id'];
+		$target    = $this->services()->storage_targets()->find( $target_id );
+		if ( null === $target ) {
+			return $this->error( 'swbi_not_found', __( 'Storage target not found.', 'sw-backupit' ), 404 );
+		}
+		$password = $this->body( $request )['password'] ?? '';
+		try {
+			$hash = SingleFileRestoreBuilder::hashPassword( is_string( $password ) ? $password : '' );
+		} catch ( ConfigurationException $exception ) {
+			return $this->error( 'swbi_invalid_param', $exception->getMessage(), 400, array( 'password' => CoreMessages::translate( $exception->getMessage() ) ) );
+		}
+		unset( $password );
+		try {
+			$written = ( new RestoreScriptWriter() )->write( ( new StorageFactory() )->create( $target ), $hash );
+		} catch ( ConfigurationException $exception ) {
+			return $this->error( 'swbi_invalid_param', $exception->getMessage(), 400 );
+		} catch ( SwbiException $exception ) {
+			return $this->error( 'swbi_storage_error', $exception->getMessage(), 502 );
+		}
+		do_action( 'swbi_restore_script_written', (string) $target_id, $written['path'] );
+		return new \WP_REST_Response( $written, 201 );
 	}
 
 	private function temp_dir(): string {

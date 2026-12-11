@@ -888,6 +888,22 @@ const pl: Schema = {
     deleteConsequence2:
       'Już zapisane kopie zapasowe pozostają na miejscu, ale nie są już zarządzane.',
     deleted: 'Miejsce docelowe usunięte.',
+    restoreScript: {
+      open: 'Skrypt przywracania',
+      title: 'Zapisz skrypt przywracania',
+      intro:
+        'Zapisuje jednoplikowe przywracanie backupit-restore.php w katalogu głównym tego miejsca docelowego. Skopiuj go razem z pakietami odzyskiwania do katalogu WWW nowego serwera i otwórz w przeglądarce.',
+      warning:
+        'Hasło chroni skrypt przywracania. W pliku zapisywany jest wyłącznie jego skrót SHA-256 i nie można go ponownie wyświetlić. Jeśli miejsce docelowe jest dostępne przez WWW, skrypt można tam od razu otworzyć.',
+      password: 'Hasło',
+      passwordHint: 'Co najmniej {n} znaków.',
+      confirm: 'Powtórz hasło',
+      tooShort: 'Hasło musi mieć co najmniej {n} znaków.',
+      mismatch: 'Hasła nie są zgodne.',
+      write: 'Zapisz w miejscu docelowym',
+      written: 'Skrypt przywracania zapisany.',
+      next: 'Zaloguj się do skryptu przywracania tym hasłem. Istniejący plik backupit-restore.php został zastąpiony.',
+    },
     discover: {
       download: 'Pobierz dane do lokalnego katalogu tymczasowego',
       downloadHint: 'Bez tej opcji kopia zapasowa jest tylko rejestrowana w katalogu.',

@@ -68,6 +68,12 @@ For a new or broken host without shell access, upload two things into the web di
 
 A reload continues an interrupted extraction or restore. If the script reports an error, details are in the PHP error log; it never ends with a blank page.
 
+#### Restore script on a storage target
+
+Under **Storage targets**, **Restore script** writes `backupit-restore.php` into the root of the target (with its base directory or prefix), replacing an existing copy. Enter a password of at least 12 characters twice. The file stores only the SHA-256 hash of the password; the password cannot be shown again. Signing in then uses this password instead of the token file, and works again after a sign-out. Five wrong attempts lock the sign-in for 15 minutes. Writing the script again with a new password ends open sessions.
+
+If the storage target is reachable over the web (for example an FTP target in a web directory), the script can be opened there at once. Use a long, unique password, and remove the script when you no longer need it.
+
 ## Selective restore and migration
 
 Standalone restore can select files by path/pattern and database tables with `--tables` (combine with `--no-files` for tables only). Selected tables are dropped and recreated; other tables are left alone. Views/triggers/routines are skipped for selective table restores. Confirm dependencies between tables before choosing only part of an application's data.

@@ -141,7 +141,7 @@ Job:
 * `POST /backups/{id}/restore/prepare` → `{ "restore_url": "…", "token_expires_at": "…", "warnings": [] }`
 * `POST /backups/{id}/restore` body `{ "confirm": "<id>", "target_path_confirmed": true }` → Job-like restore job
 
-### Storage targets – `GET|POST /storage-targets`, `GET|PUT|DELETE /storage-targets/{id}`, `POST /storage-targets/{id}/test`, `GET /storage-targets/{id}/discover`, `POST /storage-targets/{id}/import`
+### Storage targets – `GET|POST /storage-targets`, `GET|PUT|DELETE /storage-targets/{id}`, `POST /storage-targets/{id}/test`, `GET /storage-targets/{id}/discover`, `POST /storage-targets/{id}/import`, `POST /storage-targets/{id}/restore-script`
 ```json
 {
   "id": 1, "name": "Local", "type": "local|sftp|ftp|s3",
@@ -153,6 +153,9 @@ Job:
 ```
 `config` for `sftp`: `host, port, username, root`; `ftp`: `host, port, username, root, encryption, verify_certificate, passive`; `s3`: `endpoint, region, bucket, prefix, path_style`. Secret fields (`password`, `private_key`, `secret_key`, `access_key`) are **write-only** (sent in `credentials`, never returned; `credentials_set` indicates presence).
 `POST …/test` → `{ "ok": true, "message": "…", "latency_ms": 42 }`.
+`POST …/restore-script` body `{ "password": "…" }` (≥ 12 characters, ≤ 256 bytes; capability `swbi_manage_storage`) writes the password protected
+`backupit-restore.php` into the target root → `201 { "path": "backupit-restore.php", "size_bytes": 123, "sha256": "…" }`; `400` with `params.password`
+for an invalid password, `502` when the upload or its verification fails. Only the SHA-256 of the password is embedded; the password is never stored or logged.
 
 ### Settings – `GET|PUT /settings`
 ```json

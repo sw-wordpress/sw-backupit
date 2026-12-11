@@ -157,3 +157,10 @@ See `docs/implementation-plan.md` and `docs/architecture.md`: NDJSON index (no p
   messages without host/path/secrets. Password bound to host, port, user, encryption and certificate check.
 - Tests: FtpStorageTest (throw-away pyftpdlib servers: plain, TLS with self-signed certificate, without MLSD/SIZE), FtpListingTest, factory validation,
   WordPress credential binding, admin sheet defaults.
+
+## 2026-12-11 – Restore script on a storage target
+- `SingleFileRestoreBuilder` (core) builds `backupit-restore.php` streamed and atomically; `bin/build-restore-single.php` uses it. An optional
+  SHA-256 password hash switches the bootstrap to password sign-in (`WebSetup::initializePassword`, `Auth` password mode, login form).
+- `POST /storage-targets/{id}/restore-script` (`RestoreScriptWriter`: install app, build, upload, verify, remove scratch copy), audit action
+  `restore_script_written`, admin sheet **Restore script** with password confirmation.
+- Tests: SingleFileRestorePasswordTest (6), SingleFileRestoreHttpTest (password sign-in over `php -S`), StoragePhaseTest (REST), sheets.test.ts.

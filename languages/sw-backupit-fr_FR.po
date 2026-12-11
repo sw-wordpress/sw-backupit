@@ -144,16 +144,16 @@ msgstr "Pas un paquet de récupération sw-backupit"
 msgid "Archive"
 msgstr "Archive"
 
-#: packages/restore/src/Web/View.php:91 packages/restore/src/Web/View.php:171
+#: packages/restore/src/Web/View.php:91 packages/restore/src/Web/View.php:179
 msgid "Created (UTC)"
 msgstr "Créée le (UTC)"
 
-#: packages/restore/src/Web/View.php:91 packages/restore/src/Web/View.php:171
+#: packages/restore/src/Web/View.php:91 packages/restore/src/Web/View.php:179
 msgid "Size"
 msgstr "Taille"
 
 #: packages/restore/src/Web/View.php:91 packages/restore/src/Web/View.php:112
-#: packages/restore/src/Web/View.php:171 packages/restore/src/Web/View.php:192
+#: packages/restore/src/Web/View.php:179 packages/restore/src/Web/View.php:200
 msgid "Source site"
 msgstr "Site source"
 
@@ -165,17 +165,17 @@ msgstr "Déjà extrait"
 msgid "Choose a recovery package"
 msgstr "Choisir un paquet de récupération"
 
-#: packages/restore/src/Web/View.php:111 packages/restore/src/Web/View.php:171
-#: packages/restore/src/Web/View.php:191
+#: packages/restore/src/Web/View.php:111 packages/restore/src/Web/View.php:179
+#: packages/restore/src/Web/View.php:199
 msgid "Backup"
 msgstr "Sauvegarde"
 
-#: packages/restore/src/Web/View.php:111 packages/restore/src/Web/View.php:191
+#: packages/restore/src/Web/View.php:111 packages/restore/src/Web/View.php:199
 msgid "Created"
 msgstr "Créée le"
 
-#: packages/restore/src/Web/View.php:112 packages/restore/src/Web/View.php:171
-#: packages/restore/src/Web/View.php:191
+#: packages/restore/src/Web/View.php:112 packages/restore/src/Web/View.php:179
+#: packages/restore/src/Web/View.php:199
 msgid "Type"
 msgstr "Type"
 
@@ -188,7 +188,7 @@ msgid "The backups are extracted into a protected working directory. Nothing of 
 msgstr "Les sauvegardes sont extraites dans un répertoire de travail protégé. Rien n’est encore modifié sur le site."
 
 #: packages/restore/src/Web/View.php:116 packages/restore/src/Web/View.php:142
-#: packages/restore/src/Web/View.php:241
+#: packages/restore/src/Web/View.php:249
 msgid "Back"
 msgstr "Retour"
 
@@ -228,252 +228,257 @@ msgstr "L'application de restauration n'est pas initialisée, a expiré ou a ét
 msgid "Error"
 msgstr "Erreur"
 
-#: packages/restore/src/Web/View.php:149
+#: packages/restore/src/Web/View.php:149 packages/restore/src/Web/View.php:154
+#: packages/restore/src/Web/View.php:160 packages/restore/src/Web/View.php:162
+msgid "Sign in"
+msgstr "Se connecter"
+
+#: packages/restore/src/Web/View.php:150
+msgid "Enter the password that was set when this restore script was written to the storage target."
+msgstr "Saisissez le mot de passe défini lors de l’écriture de ce script de restauration sur la cible de stockage."
+
+#: packages/restore/src/Web/View.php:152 packages/restore/src/Web/View.php:219
+msgid "Password"
+msgstr "Mot de passe"
+
+#: packages/restore/src/Web/View.php:157
 msgid "Enter the one-time restore token that was displayed when the restore was prepared."
 msgstr "Saisissez le jeton de restauration à usage unique qui a été affiché lors de la préparation de la restauration."
 
-#: packages/restore/src/Web/View.php:150
+#: packages/restore/src/Web/View.php:158
 #, php-format
 msgid "The restore token was written to the file %s next to this script. Open it via FTP or the file manager of your host and enter the code. Delete the file to receive a new code."
 msgstr "Le code de restauration a été écrit dans le fichier %s à côté de ce script. Ouvrez-le par FTP ou avec le gestionnaire de fichiers de votre hébergeur et saisissez le code. Supprimez le fichier pour obtenir un nouveau code."
 
-#: packages/restore/src/Web/View.php:152 packages/restore/src/Web/View.php:154
-msgid "Sign in"
-msgstr "Se connecter"
-
-#: packages/restore/src/Web/View.php:153
+#: packages/restore/src/Web/View.php:161
 msgid "Restore token"
 msgstr "Jeton de restauration"
 
-#: packages/restore/src/Web/View.php:164 packages/restore/src/Web/View.php:173
+#: packages/restore/src/Web/View.php:172 packages/restore/src/Web/View.php:181
 msgid "Choose a backup"
 msgstr "Choisir une sauvegarde"
 
-#: packages/restore/src/Web/View.php:164
+#: packages/restore/src/Web/View.php:172
 msgid "No backups were found in the configured backups directory."
 msgstr "Aucune sauvegarde n'a été trouvée dans le répertoire de sauvegardes configuré."
 
-#: packages/restore/src/Web/View.php:171 packages/restore/src/Web/View.php:198
+#: packages/restore/src/Web/View.php:179 packages/restore/src/Web/View.php:206
 msgid "Files"
 msgstr "Fichiers"
 
-#: packages/restore/src/Web/View.php:192
+#: packages/restore/src/Web/View.php:200
 msgid "Source path"
 msgstr "Chemin source"
 
-#: packages/restore/src/Web/View.php:195
+#: packages/restore/src/Web/View.php:203
 msgid "Encryption"
 msgstr "Chiffrement"
 
-#: packages/restore/src/Web/View.php:195
+#: packages/restore/src/Web/View.php:203
 msgid "Passphrase or key (base64:…)"
 msgstr "Phrase secrète ou clé (base64:…)"
 
-#: packages/restore/src/Web/View.php:198
+#: packages/restore/src/Web/View.php:206
 msgid "Restore files"
 msgstr "Restaurer les fichiers"
 
-#: packages/restore/src/Web/View.php:199
+#: packages/restore/src/Web/View.php:207
 msgid "Target directory (absolute path of the WordPress installation)"
 msgstr "Répertoire cible (chemin absolu de l'installation WordPress)"
 
-#: packages/restore/src/Web/View.php:200
+#: packages/restore/src/Web/View.php:208
 msgid "Type the target directory again to confirm"
 msgstr "Saisissez à nouveau le répertoire cible pour confirmer"
 
-#: packages/restore/src/Web/View.php:201
+#: packages/restore/src/Web/View.php:209
 msgid "Always overwrite"
 msgstr "Toujours écraser"
 
-#: packages/restore/src/Web/View.php:201
+#: packages/restore/src/Web/View.php:209
 msgid "Existing files"
 msgstr "Fichiers existants"
 
-#: packages/restore/src/Web/View.php:201
+#: packages/restore/src/Web/View.php:209
 msgid "Never overwrite"
 msgstr "Ne jamais écraser"
 
-#: packages/restore/src/Web/View.php:201
+#: packages/restore/src/Web/View.php:209
 msgid "Overwrite only if different"
 msgstr "Écraser uniquement si différent"
 
-#: packages/restore/src/Web/View.php:202
+#: packages/restore/src/Web/View.php:210
 msgid "Only these paths (optional, one per line)"
 msgstr "Uniquement ces chemins (facultatif, un par ligne)"
 
-#: packages/restore/src/Web/View.php:207 packages/restore/src/Web/View.php:243
+#: packages/restore/src/Web/View.php:215 packages/restore/src/Web/View.php:251
 msgid "Database"
 msgstr "Base de données"
 
-#: packages/restore/src/Web/View.php:207
+#: packages/restore/src/Web/View.php:215
 msgid "Restore the database (existing tables with the same names are dropped)"
 msgstr "Restaurer la base de données (les tables existantes portant les mêmes noms sont supprimées)"
 
-#: packages/restore/src/Web/View.php:208
+#: packages/restore/src/Web/View.php:216
 msgid "Enter the database of the new installation. The restored wp-config.php receives these settings."
 msgstr "Indiquez la base de données de la nouvelle installation. Le wp-config.php restauré reçoit ces paramètres."
 
-#: packages/restore/src/Web/View.php:209
+#: packages/restore/src/Web/View.php:217
 msgid "Host"
 msgstr "Hôte"
 
-#: packages/restore/src/Web/View.php:209
+#: packages/restore/src/Web/View.php:217
 msgid "Port"
 msgstr "Port"
 
-#: packages/restore/src/Web/View.php:210
+#: packages/restore/src/Web/View.php:218
 msgid "Database name"
 msgstr "Nom de la base de données"
 
-#: packages/restore/src/Web/View.php:210
+#: packages/restore/src/Web/View.php:218
 msgid "Type the database name again to confirm"
 msgstr "Saisissez à nouveau le nom de la base de données pour confirmer"
 
-#: packages/restore/src/Web/View.php:211
-msgid "Password"
-msgstr "Mot de passe"
-
-#: packages/restore/src/Web/View.php:211
+#: packages/restore/src/Web/View.php:219
 msgid "User"
 msgstr "Utilisateur"
 
-#: packages/restore/src/Web/View.php:212
+#: packages/restore/src/Web/View.php:220
 msgid "For a new domain or directory, every occurrence of the old URL and path is replaced, also inside serialized data. Leave the new values empty to keep them."
 msgstr "Pour un nouveau domaine ou répertoire, chaque occurrence de l’ancienne URL et de l’ancien chemin est remplacée, y compris dans les données sérialisées. Laissez les nouvelles valeurs vides pour ne rien changer."
 
-#: packages/restore/src/Web/View.php:212
+#: packages/restore/src/Web/View.php:220
 msgid "Migration (optional)"
 msgstr "Migration (facultatif)"
 
-#: packages/restore/src/Web/View.php:212
+#: packages/restore/src/Web/View.php:220
 msgid "New URL"
 msgstr "Nouvelle URL"
 
-#: packages/restore/src/Web/View.php:212
+#: packages/restore/src/Web/View.php:220
 msgid "Old URL"
 msgstr "Ancienne URL"
 
-#: packages/restore/src/Web/View.php:213
+#: packages/restore/src/Web/View.php:221
 msgid "New path"
 msgstr "Nouveau chemin"
 
-#: packages/restore/src/Web/View.php:213
+#: packages/restore/src/Web/View.php:221
 msgid "Old path"
 msgstr "Ancien chemin"
 
-#: packages/restore/src/Web/View.php:214
+#: packages/restore/src/Web/View.php:222
 msgid "New table prefix"
 msgstr "Nouveau préfixe de table"
 
-#: packages/restore/src/Web/View.php:217
+#: packages/restore/src/Web/View.php:225
 msgid "Check backup & compare"
 msgstr "Vérifier la sauvegarde et comparer"
 
-#: packages/restore/src/Web/View.php:217
+#: packages/restore/src/Web/View.php:225
 msgid "Restore settings"
 msgstr "Paramètres de restauration"
 
-#: packages/restore/src/Web/View.php:233
+#: packages/restore/src/Web/View.php:241
 msgid "Back to the settings"
 msgstr "Retour aux réglages"
 
-#: packages/restore/src/Web/View.php:233
+#: packages/restore/src/Web/View.php:241
 msgid "Environment check failed"
 msgstr "Échec de la vérification de l’environnement"
 
-#: packages/restore/src/Web/View.php:233
+#: packages/restore/src/Web/View.php:241
 msgid "The target is not ready for the restore. Nothing was changed. Fix the marked points and check again."
 msgstr "La cible n’est pas prête pour la restauration. Rien n’a été modifié. Corrigez les points signalés et vérifiez à nouveau."
 
-#: packages/restore/src/Web/View.php:241
+#: packages/restore/src/Web/View.php:249
 msgid "Backup check failed"
 msgstr "Échec de la vérification de la sauvegarde"
 
-#: packages/restore/src/Web/View.php:241
+#: packages/restore/src/Web/View.php:249
 msgid "The backup did not pass verification. Nothing was changed."
 msgstr "La sauvegarde n'a pas réussi la vérification. Rien n'a été modifié."
 
-#: packages/restore/src/Web/View.php:243
+#: packages/restore/src/Web/View.php:251
 msgid "Target"
 msgstr "Cible"
 
-#: packages/restore/src/Web/View.php:243
+#: packages/restore/src/Web/View.php:251
 msgid "The backup passed verification."
 msgstr "La sauvegarde a réussi la vérification."
 
-#: packages/restore/src/Web/View.php:244
+#: packages/restore/src/Web/View.php:252
 msgid "not restored"
 msgstr "non restauré"
 
-#: packages/restore/src/Web/View.php:248
+#: packages/restore/src/Web/View.php:256
 msgid "Comparison with the target directory"
 msgstr "Comparaison avec le répertoire cible"
 
-#: packages/restore/src/Web/View.php:248
+#: packages/restore/src/Web/View.php:256
 msgid "Modified locally"
 msgstr "Modifié localement"
 
-#: packages/restore/src/Web/View.php:248
+#: packages/restore/src/Web/View.php:256
 msgid "Only in backup"
 msgstr "Uniquement dans la sauvegarde"
 
-#: packages/restore/src/Web/View.php:249
+#: packages/restore/src/Web/View.php:257
 msgid "Identical"
 msgstr "Identique"
 
-#: packages/restore/src/Web/View.php:249
+#: packages/restore/src/Web/View.php:257
 msgid "Not comparable"
 msgstr "Non comparable"
 
-#: packages/restore/src/Web/View.php:249
+#: packages/restore/src/Web/View.php:257
 msgid "Only local"
 msgstr "Uniquement en local"
 
-#: packages/restore/src/Web/View.php:256
+#: packages/restore/src/Web/View.php:264
 msgid "Migration"
 msgstr "Migration"
 
-#: packages/restore/src/Web/View.php:258
+#: packages/restore/src/Web/View.php:266
 msgid "Cancel"
 msgstr "Annuler"
 
-#: packages/restore/src/Web/View.php:258
+#: packages/restore/src/Web/View.php:266
 msgid "Start restore"
 msgstr "Lancer la restauration"
 
-#: packages/restore/src/Web/View.php:260
+#: packages/restore/src/Web/View.php:268
 msgid "Ready to restore"
 msgstr "Prêt à restaurer"
 
-#: packages/restore/src/Web/View.php:268
+#: packages/restore/src/Web/View.php:276
 msgid "Starting…"
 msgstr "Démarrage…"
 
-#: packages/restore/src/Web/View.php:269
+#: packages/restore/src/Web/View.php:277
 msgid "Lock and remove the restore application"
 msgstr "Verrouiller et supprimer l'application de restauration"
 
-#: packages/restore/src/Web/View.php:271
+#: packages/restore/src/Web/View.php:279
 msgid "Phase"
 msgstr "Phase"
 
-#: packages/restore/src/Web/View.php:271
+#: packages/restore/src/Web/View.php:279
 msgid "Restoring…"
 msgstr "Restauration en cours…"
 
-#: packages/restore/src/Web/View.php:271
+#: packages/restore/src/Web/View.php:279
 msgid "files restored"
 msgstr "fichiers restaurés"
 
-#: packages/restore/src/Web/View.php:272
+#: packages/restore/src/Web/View.php:280
 msgid "The restore FAILED. It can be resumed: reload this page to continue."
 msgstr "La restauration a ÉCHOUÉ. Elle peut être reprise : rechargez cette page pour continuer."
 
-#: packages/restore/src/Web/View.php:272
+#: packages/restore/src/Web/View.php:280
 msgid "The restore completed successfully."
 msgstr "La restauration s'est terminée avec succès."
 
-#: packages/restore/src/Web/View.php:273
+#: packages/restore/src/Web/View.php:281
 msgid "Connection lost. Reload this page to resume the restore."
 msgstr "Connexion perdue. Rechargez cette page pour reprendre la restauration."
 
@@ -485,40 +490,44 @@ msgstr "Accès interdit"
 msgid "Invalid or missing security token. Reload the page."
 msgstr "Jeton de sécurité invalide ou manquant. Rechargez la page."
 
-#: packages/restore/src/Web/WebApp.php:98
+#: packages/restore/src/Web/WebApp.php:99
 #, php-format
 msgid "Too many failed attempts. Try again in %d minutes."
 msgstr "Trop de tentatives échouées. Réessayez dans %d minutes."
 
-#: packages/restore/src/Web/WebApp.php:99
+#: packages/restore/src/Web/WebApp.php:100
+msgid "The password is not valid."
+msgstr "Le mot de passe n’est pas valide."
+
+#: packages/restore/src/Web/WebApp.php:101
 msgid "The token is not valid."
 msgstr "Le jeton n'est pas valide."
 
-#: packages/restore/src/Web/WebApp.php:113
+#: packages/restore/src/Web/WebApp.php:116
 msgid "You were signed out."
 msgstr "Vous avez été déconnecté."
 
-#: packages/restore/src/Web/WebApp.php:240
+#: packages/restore/src/Web/WebApp.php:248
 msgid "No restore is running."
 msgstr "Aucune restauration n'est en cours."
 
-#: packages/restore/src/Web/WebApp.php:288
+#: packages/restore/src/Web/WebApp.php:296
 msgid "Delete the recovery packages (ZIP) from the web directory now: they contain the complete website including the database."
 msgstr "Supprimez maintenant les paquets de récupération (ZIP) du répertoire web : ils contiennent le site complet, base de données comprise."
 
-#: packages/restore/src/Web/WebApp.php:290
+#: packages/restore/src/Web/WebApp.php:298
 msgid "Restore finished"
 msgstr "Restauration terminée"
 
-#: packages/restore/src/Web/WebApp.php:291
+#: packages/restore/src/Web/WebApp.php:299
 msgid "The restore completed. The restore application is now locked and its files were removed."
 msgstr "La restauration est terminée. L'application de restauration est maintenant verrouillée et ses fichiers ont été supprimés."
 
-#: packages/restore/src/Web/WebApp.php:292
+#: packages/restore/src/Web/WebApp.php:300
 msgid "The restore completed. The restore application is now locked. Please delete the restore directory from your server manually."
 msgstr "La restauration est terminée. L'application de restauration est maintenant verrouillée. Veuillez supprimer manuellement le répertoire de restauration de votre serveur."
 
-#: packages/restore/src/Web/WebApp.php:407
+#: packages/restore/src/Web/WebApp.php:415
 msgid "No archive is being extracted."
 msgstr "Aucune archive n’est en cours d’extraction."
 
@@ -735,7 +744,7 @@ msgstr "Le profil est utilisé par une planification. Supprimez d'abord la plani
 
 #: packages/wordpress/src/Rest/ProfilesController.php:189
 #: packages/wordpress/src/Runner/TransferService.php:83
-#: packages/wordpress/src/Support/CoreMessages.php:224
+#: packages/wordpress/src/Support/CoreMessages.php:229
 msgid "The storage target does not exist."
 msgstr "La destination de stockage n'existe pas."
 
@@ -787,15 +796,16 @@ msgstr "Les paramètres de nouvelle tentative sont hors limites."
 msgid "The schedule is invalid."
 msgstr "La planification est invalide."
 
-#: packages/wordpress/src/Rest/StorageTargetsController.php:101
-#: packages/wordpress/src/Rest/StorageTargetsController.php:136
-#: packages/wordpress/src/Rest/StorageTargetsController.php:143
-#: packages/wordpress/src/Rest/StorageTargetsController.php:172
-#: packages/wordpress/src/Rest/StorageTargetsController.php:212
+#: packages/wordpress/src/Rest/StorageTargetsController.php:105
+#: packages/wordpress/src/Rest/StorageTargetsController.php:140
+#: packages/wordpress/src/Rest/StorageTargetsController.php:147
+#: packages/wordpress/src/Rest/StorageTargetsController.php:176
+#: packages/wordpress/src/Rest/StorageTargetsController.php:216
+#: packages/wordpress/src/Rest/StorageTargetsController.php:257
 msgid "Storage target not found."
 msgstr "Destination de stockage introuvable."
 
-#: packages/wordpress/src/Rest/StorageTargetsController.php:127
+#: packages/wordpress/src/Rest/StorageTargetsController.php:131
 msgid "The storage target is used by a profile."
 msgstr "La destination de stockage est utilisée par un profil."
 
@@ -957,6 +967,10 @@ msgstr "La sauvegarde est chiffrée : tenez la clé ou la phrase secrète à di
 #: packages/wordpress/src/Runner/RestorePreparer.php:126
 msgid "The restore application files are missing from this installation."
 msgstr "Les fichiers de l'application de restauration sont absents de cette installation."
+
+#: packages/wordpress/src/Runner/RestoreScriptWriter.php:52
+msgid "The restore script failed verification on the storage target."
+msgstr "Le script de restauration n’a pas passé la vérification sur la cible de stockage."
 
 #: packages/wordpress/src/Runner/RestoreTestService.php:50
 msgid "Test restore of a backup failed"
@@ -1741,162 +1755,182 @@ msgid "The restore has not completed successfully; the application stays availab
 msgstr "La restauration ne s'est pas terminée avec succès ; l'application reste disponible."
 
 #: packages/wordpress/src/Support/CoreMessages.php:218
+msgid "The restore password hash is not a SHA-256 value."
+msgstr "Le hachage du mot de passe de restauration n’est pas une valeur SHA-256."
+
+#: packages/wordpress/src/Support/CoreMessages.php:219
+msgid "The restore password must have at least 12 characters."
+msgstr "Le mot de passe de restauration doit comporter au moins 12 caractères."
+
+#: packages/wordpress/src/Support/CoreMessages.php:220
+msgid "The restore password must not be longer than 256 bytes."
+msgstr "Le mot de passe de restauration ne doit pas dépasser 256 octets."
+
+#: packages/wordpress/src/Support/CoreMessages.php:221
 msgid "The restore state directory is not private or owned by the current user."
 msgstr "Le répertoire d’état de restauration n’est pas privé ou n’appartient pas à l’utilisateur actuel."
 
-#: packages/wordpress/src/Support/CoreMessages.php:219
+#: packages/wordpress/src/Support/CoreMessages.php:222
 msgid "The restore target and the backup directory must not contain each other."
 msgstr "La cible de restauration et le répertoire de sauvegarde ne doivent pas se contenir mutuellement."
 
-#: packages/wordpress/src/Support/CoreMessages.php:220
+#: packages/wordpress/src/Support/CoreMessages.php:223
 msgid "The restore target directory does not exist."
 msgstr "Le répertoire cible de la restauration n'existe pas."
 
-#: packages/wordpress/src/Support/CoreMessages.php:221
+#: packages/wordpress/src/Support/CoreMessages.php:224
 msgid "The scratch database could not be created (missing privilege)."
 msgstr "La base de données temporaire n'a pas pu être créée (privilège manquant)."
 
-#: packages/wordpress/src/Support/CoreMessages.php:222
+#: packages/wordpress/src/Support/CoreMessages.php:225
 msgid "The selected tables are not part of the backup."
 msgstr "Les tables sélectionnées ne font pas partie de la sauvegarde."
 
-#: packages/wordpress/src/Support/CoreMessages.php:223
+#: packages/wordpress/src/Support/CoreMessages.php:226
+msgid "The single-file restore bootstrap is missing or has no __halt_compiler()."
+msgstr "Le bootstrap de la restauration en un seul fichier est absent ou ne contient pas __halt_compiler()."
+
+#: packages/wordpress/src/Support/CoreMessages.php:227
+msgid "The single-file restore cannot be written."
+msgstr "La restauration en un seul fichier ne peut pas être écrite."
+
+#: packages/wordpress/src/Support/CoreMessages.php:228
 msgid "The staging directory is not writable."
 msgstr "Le répertoire de préparation n'est pas accessible en écriture."
 
-#: packages/wordpress/src/Support/CoreMessages.php:225
+#: packages/wordpress/src/Support/CoreMessages.php:230
 msgid "The target database name was not confirmed correctly."
 msgstr "Le nom de la base de données cible n'a pas été confirmé correctement."
 
-#: packages/wordpress/src/Support/CoreMessages.php:226
+#: packages/wordpress/src/Support/CoreMessages.php:231
 msgid "The target directory must be an existing absolute path."
 msgstr "Le répertoire cible doit être un chemin absolu existant."
 
-#: packages/wordpress/src/Support/CoreMessages.php:227
+#: packages/wordpress/src/Support/CoreMessages.php:232
 msgid "The target is outside the permitted restore locations."
 msgstr "La cible est en dehors des emplacements de restauration autorisés."
 
-#: packages/wordpress/src/Support/CoreMessages.php:228
+#: packages/wordpress/src/Support/CoreMessages.php:233
 msgid "The token lifetime must be between 1 minute and 7 days."
 msgstr "La durée de validité du jeton doit être comprise entre 1 minute et 7 jours."
 
-#: packages/wordpress/src/Support/CoreMessages.php:229
+#: packages/wordpress/src/Support/CoreMessages.php:234
 msgid "These files changed while the backup was running; their restored content may be inconsistent:"
 msgstr "Ces fichiers ont été modifiés pendant la sauvegarde ; leur contenu restauré peut être incohérent :"
 
-#: packages/wordpress/src/Support/CoreMessages.php:230
+#: packages/wordpress/src/Support/CoreMessages.php:235
 msgid "This backup is encrypted. Provide the encryption key to read its contents."
 msgstr "Cette sauvegarde est chiffrée. Fournissez la clé de chiffrement pour en lire le contenu."
 
-#: packages/wordpress/src/Support/CoreMessages.php:231
+#: packages/wordpress/src/Support/CoreMessages.php:236
 msgid "Time budget must be between 1 and 3600 seconds."
 msgstr "Le budget de temps doit être compris entre 1 et 3600 secondes."
 
-#: packages/wordpress/src/Support/CoreMessages.php:232
+#: packages/wordpress/src/Support/CoreMessages.php:237
 msgid "Type the database name twice to confirm the database restore."
 msgstr "Saisissez deux fois le nom de la base de données pour confirmer la restauration de la base de données."
 
-#: packages/wordpress/src/Support/CoreMessages.php:233
+#: packages/wordpress/src/Support/CoreMessages.php:238
 msgid "URL migration needs a valid old and new URL (http:// or https://)."
 msgstr "La migration d'URL nécessite une ancienne et une nouvelle URL valides (http:// ou https://)."
 
-#: packages/wordpress/src/Support/CoreMessages.php:234
+#: packages/wordpress/src/Support/CoreMessages.php:239
 msgid "Unencrypted http endpoints require the private network opt-in."
 msgstr "Les points de terminaison http non chiffrés nécessitent l'activation explicite du réseau privé."
 
-#: packages/wordpress/src/Support/CoreMessages.php:235
+#: packages/wordpress/src/Support/CoreMessages.php:240
 msgid "Unexpected BIT value."
 msgstr "Valeur BIT inattendue."
 
-#: packages/wordpress/src/Support/CoreMessages.php:236
+#: packages/wordpress/src/Support/CoreMessages.php:241
 msgid "Unexpected data after the end of the encrypted stream."
 msgstr "Données inattendues après la fin du flux chiffré."
 
-#: packages/wordpress/src/Support/CoreMessages.php:237
+#: packages/wordpress/src/Support/CoreMessages.php:242
 msgid "Unknown backup type."
 msgstr "Type de sauvegarde inconnu."
 
-#: packages/wordpress/src/Support/CoreMessages.php:238
+#: packages/wordpress/src/Support/CoreMessages.php:243
 msgid "Unsafe path: absolute path."
 msgstr "Chemin non sûr : chemin absolu."
 
-#: packages/wordpress/src/Support/CoreMessages.php:239
+#: packages/wordpress/src/Support/CoreMessages.php:244
 msgid "Unsafe path: control character."
 msgstr "Chemin non sûr : caractère de contrôle."
 
-#: packages/wordpress/src/Support/CoreMessages.php:240
+#: packages/wordpress/src/Support/CoreMessages.php:245
 msgid "Unsafe path: empty or too long."
 msgstr "Chemin non sûr : vide ou trop long."
 
-#: packages/wordpress/src/Support/CoreMessages.php:241
+#: packages/wordpress/src/Support/CoreMessages.php:246
 msgid "Unsafe path: forbidden character."
 msgstr "Chemin non sûr : caractère interdit."
 
-#: packages/wordpress/src/Support/CoreMessages.php:242
+#: packages/wordpress/src/Support/CoreMessages.php:247
 msgid "Unsafe path: traversal or empty segment."
 msgstr "Chemin non sûr : traversée ou segment vide."
 
-#: packages/wordpress/src/Support/CoreMessages.php:243
+#: packages/wordpress/src/Support/CoreMessages.php:248
 msgid "Unsupported compression method."
 msgstr "Méthode de compression non prise en charge."
 
-#: packages/wordpress/src/Support/CoreMessages.php:244
+#: packages/wordpress/src/Support/CoreMessages.php:249
 msgid "Unsupported encryption format version."
 msgstr "Version du format de chiffrement non prise en charge."
 
-#: packages/wordpress/src/Support/CoreMessages.php:245
+#: packages/wordpress/src/Support/CoreMessages.php:250
 msgid "Unsupported encryption parameters."
 msgstr "Paramètres de chiffrement non pris en charge."
 
-#: packages/wordpress/src/Support/CoreMessages.php:246
+#: packages/wordpress/src/Support/CoreMessages.php:251
 msgid "Unsupported storage type."
 msgstr "Type de stockage non pris en charge."
 
-#: packages/wordpress/src/Support/CoreMessages.php:247
+#: packages/wordpress/src/Support/CoreMessages.php:252
 msgid "Unsupported success policy."
 msgstr "Politique de succès non prise en charge."
 
-#: packages/wordpress/src/Support/CoreMessages.php:248
+#: packages/wordpress/src/Support/CoreMessages.php:253
 msgid "Upload to one or more storage targets failed temporarily and will be retried."
 msgstr "L'envoi vers une ou plusieurs destinations de stockage a échoué temporairement et sera retenté."
 
-#: packages/wordpress/src/Support/CoreMessages.php:249
+#: packages/wordpress/src/Support/CoreMessages.php:254
 msgid "Volume already closed."
 msgstr "Volume déjà fermé."
 
-#: packages/wordpress/src/Support/CoreMessages.php:250
+#: packages/wordpress/src/Support/CoreMessages.php:255
 msgid "Volume size is too small."
 msgstr "La taille du volume est trop petite."
 
-#: packages/wordpress/src/Support/CoreMessages.php:251
+#: packages/wordpress/src/Support/CoreMessages.php:256
 msgid "Writing failed (disk full?)."
 msgstr "Échec de l'écriture (disque plein ?)."
 
-#: packages/wordpress/src/Support/CoreMessages.php:252
+#: packages/wordpress/src/Support/CoreMessages.php:257
 msgid "Writing the archive entry failed."
 msgstr "Échec de l'écriture de l'entrée de l'archive."
 
-#: packages/wordpress/src/Support/CoreMessages.php:253
+#: packages/wordpress/src/Support/CoreMessages.php:258
 msgid "Writing the recovery package failed."
 msgstr "L'écriture du paquet de récupération a échoué."
 
-#: packages/wordpress/src/Support/CoreMessages.php:254
+#: packages/wordpress/src/Support/CoreMessages.php:259
 msgid "Writing to the restore target failed (disk full?)."
 msgstr "Échec de l'écriture dans la cible de restauration (disque plein ?)."
 
-#: packages/wordpress/src/Support/CoreMessages.php:255
+#: packages/wordpress/src/Support/CoreMessages.php:260
 msgid "cURL cannot be initialised."
 msgstr "cURL ne peut pas être initialisé."
 
-#: packages/wordpress/src/Support/CoreMessages.php:256
+#: packages/wordpress/src/Support/CoreMessages.php:261
 msgid "siteurl option missing in the restored database."
 msgstr "Option siteurl absente de la base de données restaurée."
 
-#: packages/wordpress/src/Support/CoreMessages.php:257
+#: packages/wordpress/src/Support/CoreMessages.php:262
 msgid "wp-config.php was not found in the restore target."
 msgstr "wp-config.php est introuvable dans la cible de restauration."
 
-#: packages/wordpress/src/Support/CoreMessages.php:258
+#: packages/wordpress/src/Support/CoreMessages.php:263
 msgid "wp-config.php was not found in the target; database settings were not updated."
 msgstr "wp-config.php est introuvable dans la cible ; les réglages de base de données n'ont pas été mis à jour."
 

@@ -99,6 +99,12 @@ last case only works for another target directory. The one-time code goes to `ba
 issues a new code. *Finish* removes the working directory, the code file and replaces the script with a 410 stub; the ZIPs stay. User guide:
 `pages/backups-and-restore.md`.
 
+Restore script on a storage target (`POST /storage-targets/{id}/restore-script`, `SingleFileRestoreBuilder`): the same file with
+`SWBI_SINGLE_PASSWORD_SHA256` set. The bootstrap then configures password mode (`WebSetup::initializePassword`, no token file, no expiry); the
+password is compared as typed via `hash_equals`, allows repeated sign-ins and shares the global rate limit (5 failures / 15 min). A changed hash
+reinitialises the configuration and revokes sessions and the lock. Plain SHA-256 was requested; it is only as strong as the password, hence the
+minimum length of 12 characters.
+
 ## Migration to another domain, subdirectory or server
 Restore with URL migration: `--replace='https://alte-domain.de=>https://neue-domain.de/wordpress'` (and a path pair, e.g. old and new document root),
 optionally `--new-prefix=blog_` and `--migration-dry-run`. PHP serialized values are rewritten structurally (lengths are corrected, nothing is ever

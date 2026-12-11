@@ -400,6 +400,13 @@ export interface StorageTestResult {
   latency_ms: number;
 }
 
+/** Result of writing the password protected single-file restore to a storage target. */
+export interface RestoreScriptResult {
+  path: string;
+  size_bytes: number;
+  sha256: string;
+}
+
 export interface DiscoveredBackup {
   backup_id: string;
   created_at: string;

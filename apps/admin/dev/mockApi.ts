@@ -1265,7 +1265,7 @@ export function handle(req: MockRequest): MockResponse {
       return { status: 201, body: t };
     }
   }
-  if ((m = path.match(/^storage-targets\/(\d+)(?:\/(test|discover|import))?$/))) {
+  if ((m = path.match(/^storage-targets\/(\d+)(?:\/(test|discover|import|restore-script))?$/))) {
     const id = Number(m[1]);
     const t = targets.find((x) => x.id === id);
     if (!t) return wpError(404, 'swbi_not_found', 'Storage target not found.');
@@ -1295,6 +1295,16 @@ export function handle(req: MockRequest): MockResponse {
         targets = targets.filter((x) => x.id !== id);
         return { status: 200, body: { deleted: true } };
       }
+    }
+    if (action === 'restore-script' && method === 'POST') {
+      if (typeof body.password !== 'string' || [...body.password].length < 12) {
+        const msg = 'The restore password must have at least 12 characters.';
+        return wpError(400, 'swbi_invalid_param', msg, { password: msg });
+      }
+      return {
+        status: 201,
+        body: { path: 'backupit-restore.php', size_bytes: 412_345, sha256: 'ab'.repeat(32) },
+      };
     }
     if (action === 'test' && method === 'POST') {
       t.last_checked_at = iso(Date.now());
