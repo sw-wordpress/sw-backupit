@@ -486,7 +486,8 @@ final class TransferService {
 			$this->save_item_state( $id, $index, $state );
 		}
 		$storage = ( new StorageFactory() )->create( $target );
-		$sent    = $storage->upload( $file, $name );
+		// Resume state next to the package: an S3 retry continues the multipart upload instead of starting from zero.
+		$sent = $storage->upload( $file, $name, null, $work . '/' . $name . '.upload.state' );
 		if ( ! hash_equals( (string) $state['sha256'], $sent ) || ! $storage->verify( $name, (int) $state['size'], (string) $state['sha256'] ) ) {
 			throw new SwbiException( __( 'The recovery package failed verification on the storage target.', 'sw-backupit' ) );
 		}
