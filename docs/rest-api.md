@@ -209,7 +209,9 @@ Creating or updating an enabled schedule requires `swbi_run` in addition to `swb
   `409` when the backup is already stored on the target or already being transferred. Runs in the background (WP-Cron, system cron).
   `"package": true` (mode `package`, not with `move`) instead builds the recovery package of the local copy (backup, every base backup,
   restore application) and uploads it as `sw-backupit-recovery-<id>.zip` into the target root. It is an external copy: not registered as
-  a location, so verification, retention and discovery ignore it. Needs complete local copies of the chain (`400` otherwise).
+  a location, so verification, retention and discovery ignore it. Needs complete local copies of the chain (`400` otherwise). The ZIP is
+  built across ticks (`ResumableZipWriter`: one checkpoint per fsynced entry batch, resume granularity one file); S3 uploads keep their
+  multipart state.
 * `GET /transfers` → `[Transfer]` (open transfers and the 20 newest finished ones). Transfer: `{ id, backup_id, mode: copy|move|package,
   status: queued|running|completed|failed|cancelled, error, source_id, source_name, target_id, target_name, backups[], bytes_total,
   bytes_done, created_at, updated_at }`. `POST /transfers/{id}/cancel` stops it and removes the incomplete copy on the target.

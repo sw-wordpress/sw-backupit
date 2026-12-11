@@ -173,3 +173,10 @@ See `docs/implementation-plan.md` and `docs/architecture.md`: NDJSON index (no p
   backups, writable, WordPress hint) serves `POST ?a=check_target` (CSRF) and the preflight. `restore.js` checks after 350 ms and lets the
   migration's new path follow the target until it is edited by hand. The CLI keeps `--confirm-target`/`--confirm-database`.
 - Tests: WebWizardTest (live check), restore-script.test.ts (jsdom, real restore.js), adjusted wizard/single-file/E2E flows.
+
+## 2026-12-11 – Recovery package: resumable build (PR #80 review)
+- `ResumableZipWriter` (core): ZIP64 file written entry by entry within the worker budget; CRC/sizes patched into the local header,
+  central directory in a side file, checkpoint (next entry, lengths) only after fsync; resume truncates to the checkpoint; a file whose
+  size changed between ticks is rejected. `RecoveryPackageWriter::writeFile()`/`RecoveryPackage::build()` use it for `package`
+  transfers (restore app of a dev checkout kept in the work dir); download/CLI still stream via ZipStream. S3 multipart state persisted.
+- Tests: ResumableZipWriterTest (4, incl. crash garbage, `unzip -t`), TransferTest (multi-tick build, resume, cancel).

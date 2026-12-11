@@ -319,7 +319,7 @@ final class TransferService {
 				if ( 'done' === $item['status'] ) {
 					continue;
 				}
-				$finished = 'package' === $transfer['mode'] ? $this->package_item( $transfer, (int) $index ) : $this->copy_item( $transfer, (int) $index, $budget );
+				$finished = 'package' === $transfer['mode'] ? $this->package_item( $transfer, (int) $index, $budget ) : $this->copy_item( $transfer, (int) $index, $budget );
 				if ( ! $finished ) {
 					return true;
 				}
@@ -442,16 +442,18 @@ final class TransferService {
 	}
 
 	/**
-	 * Builds the recovery package in the work directory (once; a retry only repeats the upload) and uploads it into the root of
-	 * the destination. The package is not registered as a location of the backup.
+	 * Builds the recovery package in the work directory over several ticks (resumed after an interruption; once built, a
+	 * retry only repeats the upload) and uploads it into the root of the destination. The package is not registered as a
+	 * location of the backup.
 	 *
 	 * @param array<string, mixed> $transfer Transfer.
 	 * @param int                  $index    Item (the backup itself).
-	 * @return bool Always true: the item is finished.
+	 * @param ResourceBudget       $budget   Time budget of this tick.
+	 * @return bool Whether the item is finished (false: budget exhausted while building).
 	 * @throws ConfigurationException When the storage target was deleted.
 	 * @throws SwbiException When the package cannot be written or fails verification (TransferCancelled when the user cancelled).
 	 */
-	private function package_item( array $transfer, int $index ): bool {
+	private function package_item( array $transfer, int $index, ResourceBudget $budget ): bool {
 		$id        = (string) $transfer['id'];
 		$item      = $transfer['items'][ $index ];
 		$backup_id = (string) $item['backup_id'];
@@ -461,23 +463,24 @@ final class TransferService {
 		$file      = $work . '/' . $name;
 		$state     = (array) $item['state'];
 		Settings::staging_dir_for_writes();
-		if ( empty( $state['built'] ) || ! is_file( $file ) || filesize( $file ) !== (int) ( $state['size'] ?? -1 ) ) {
-			AtomicFile::removeTree( $work );
-			AtomicFile::ensureDirectory( $work );
-			$partial = $file . '.part';
-			$output  = fopen( $partial, 'xb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- streamed ZIP into the private work directory.
-			if ( false === $output ) {
+		if ( ! empty( $state['built'] ) && ( ! is_file( $file ) || filesize( $file ) !== (int) ( $state['size'] ?? -1 ) ) ) {
+			$state = array(); // The built package is gone: build it again.
+		}
+		if ( empty( $state['built'] ) ) {
+			if ( empty( $state['building'] ) ) {
+				AtomicFile::removeTree( $work );
+				AtomicFile::ensureDirectory( $work );
+				$state = array( 'building' => true );
+				$this->save_item_state( $id, $index, $state );
+			}
+			if ( ! ( new RecoveryPackage() )->build( $file . '.part', $work . '/package', $backup_id, $budget ) ) {
+				$this->save_item_state( $id, $index, $state ); // Stops here when the user cancelled meanwhile.
+				return false;
+			}
+			if ( ! rename( $file . '.part', $file ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
 				throw new SwbiException( __( 'The recovery package cannot be written.', 'sw-backupit' ) );
 			}
-			try {
-				( new RecoveryPackage() )->write( $output, $backup_id );
-				AtomicFile::sync( $output );
-			} finally {
-				fclose( $output ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			}
-			if ( ! rename( $partial, $file ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
-				throw new SwbiException( __( 'The recovery package cannot be written.', 'sw-backupit' ) );
-			}
+			AtomicFile::removeTree( $work . '/package' );
 			$state = array(
 				'built'  => true,
 				'size'   => (int) filesize( $file ),

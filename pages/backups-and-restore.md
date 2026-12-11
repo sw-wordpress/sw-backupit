@@ -15,7 +15,7 @@ Enable **Protect from deletion and retention** for copies that must be preserved
 3. Start the transfer and follow **Transfers** above the list. Transfers run in the background; the dialog can be closed.
 4. Confirm the destination in **Locations** and check any error before removing other copies.
 
-A recovery package is an external copy: it is built from the local copy (download the backup first if it is only stored remotely), needs free space for the ZIP in the staging directory, is not listed under **Locations**, not verified again and not removed by retention. Delete it yourself when you no longer need it.
+A recovery package is an external copy: it is built from the local copy (download the backup first if it is only stored remotely), needs free space for the ZIP in the staging directory (it is built in steps and continues after an interruption), is not listed under **Locations**, not verified again and not removed by retention. Delete it yourself when you no longer need it.
 
 Missing base backups are copied along. A move never removes those bases from the source. Encrypted files remain encrypted during transfer and copying does not require the decryption key. A transfer is not a restore or a migration of the live website.
 

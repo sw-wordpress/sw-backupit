@@ -11,7 +11,9 @@ namespace SWBackupIt\WordPress\Runner;
 
 use SWBackupIt\Core\Archive\RecoveryPackageWriter;
 use SWBackupIt\Core\Exception\ConfigurationException;
+use SWBackupIt\Core\Exception\SwbiException;
 use SWBackupIt\Core\Support\AtomicFile;
+use SWBackupIt\Core\Support\ResourceBudget;
 use SWBackupIt\Core\Support\Uuid;
 use SWBackupIt\Restore\Backup\BackupSet;
 use SWBackupIt\WordPress\Support\Settings;
@@ -41,6 +43,62 @@ final class RecoveryPackage {
 	 * @throws ConfigurationException When the backup or a base backup has no local copy.
 	 */
 	public function write( $output, string $backup_id ): int {
+		[ $directories, $readme ] = $this->sources( $backup_id );
+		$app                      = SWBACKUPIT_DIR . 'restore-app';
+		$scratch                  = null;
+		if ( ! is_file( $app . '/index.php' ) ) {
+			// Development checkout: assemble the distribution like the restore wizard does.
+			$scratch = untrailingslashit( Settings::staging_dir_for_writes() ) . '/tmp/package-app-' . bin2hex( random_bytes( 4 ) );
+			( new RestorePreparer() )->install_app( $scratch );
+			$app = $scratch;
+		}
+		$directories['sw-backupit-restore'] = $app;
+		try {
+			return ( new RecoveryPackageWriter() )->write( $output, $directories, $readme );
+		} finally {
+			if ( null !== $scratch ) {
+				AtomicFile::removeTree( $scratch );
+			}
+		}
+	}
+
+	/**
+	 * Builds the package as a file over several worker ticks; call again with the same arguments until it returns true.
+	 *
+	 * @param string         $file      Package file (written in place, only complete when true is returned).
+	 * @param string         $work      Private directory for the resume state (and the restore application of a development
+	 *                                  checkout); the caller removes it.
+	 * @param string         $backup_id Backup id.
+	 * @param ResourceBudget $budget    Time budget of this tick.
+	 * @return bool Whether the package is complete.
+	 * @throws SwbiException When a backup has no local copy (ConfigurationException) or the package cannot be written.
+	 */
+	public function build( string $file, string $work, string $backup_id, ResourceBudget $budget ): bool {
+		[ $directories, $readme ] = $this->sources( $backup_id );
+		$app                      = SWBACKUPIT_DIR . 'restore-app';
+		if ( ! is_file( $app . '/index.php' ) ) {
+			// Development checkout: assembled once into the work directory, it must stay unchanged until the package is complete.
+			$app = $work . '/app';
+			if ( ! is_dir( $app ) ) {
+				AtomicFile::removeTree( $app . '.part' );
+				( new RestorePreparer() )->install_app( $app . '.part' );
+				if ( ! rename( $app . '.part', $app ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+					throw new SwbiException( __( 'The recovery package cannot be written.', 'sw-backupit' ) );
+				}
+			}
+		}
+		$directories['sw-backupit-restore'] = $app;
+		return ( new RecoveryPackageWriter() )->writeFile( $file, $work . '/zip', $directories, $readme, $budget );
+	}
+
+	/**
+	 * Backup directories of the package (the backup and every base backup) and the README.
+	 *
+	 * @param string $backup_id Backup id.
+	 * @return array{0: array<string, string>, 1: string}
+	 * @throws ConfigurationException When the backup or a base backup has no local copy.
+	 */
+	private function sources( string $backup_id ): array {
 		if ( ! Uuid::isValid( $backup_id ) ) {
 			throw new ConfigurationException( __( 'Invalid backup id.', 'sw-backupit' ) );
 		}
@@ -59,23 +117,7 @@ final class RecoveryPackage {
 			}
 			$directories[ 'backups/' . $id ] = $directory;
 		}
-
-		$app     = SWBACKUPIT_DIR . 'restore-app';
-		$scratch = null;
-		if ( ! is_file( $app . '/index.php' ) ) {
-			// Development checkout: assemble the distribution like the restore wizard does.
-			$scratch = $staging . '/tmp/package-app-' . bin2hex( random_bytes( 4 ) );
-			( new RestorePreparer() )->install_app( $scratch );
-			$app = $scratch;
-		}
-		$directories['sw-backupit-restore'] = $app;
-		try {
-			return ( new RecoveryPackageWriter() )->write( $output, $directories, self::readme( $backup_id, $encrypted ) );
-		} finally {
-			if ( null !== $scratch ) {
-				AtomicFile::removeTree( $scratch );
-			}
-		}
+		return array( $directories, self::readme( $backup_id, $encrypted ) );
 	}
 
 	/**
