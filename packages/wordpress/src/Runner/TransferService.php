@@ -451,7 +451,8 @@ final class TransferService {
 	 * @param ResourceBudget       $budget   Time budget of this tick.
 	 * @return bool Whether the item is finished (false: budget exhausted while building).
 	 * @throws ConfigurationException When the storage target was deleted.
-	 * @throws SwbiException When the package cannot be written or fails verification (TransferCancelled when the user cancelled).
+	 * @throws SwbiException When the package cannot be written or fails verification.
+	 * @throws TransferCancelled When the user cancelled meanwhile.
 	 */
 	private function package_item( array $transfer, int $index, ResourceBudget $budget ): bool {
 		$id        = (string) $transfer['id'];
@@ -494,7 +495,12 @@ final class TransferService {
 		if ( ! hash_equals( (string) $state['sha256'], $sent ) || ! $storage->verify( $name, (int) $state['size'], (string) $state['sha256'] ) ) {
 			throw new SwbiException( __( 'The recovery package failed verification on the storage target.', 'sw-backupit' ) );
 		}
-		$current                              = $this->find( $id ) ?? $transfer;
+		$current = $this->find( $id );
+		if ( null === $current || 'cancelled' === $current['status'] ) {
+			// Cancelled during the upload: keep the cancellation (the package already on the target is an external copy).
+			AtomicFile::removeTree( $work );
+			throw new TransferCancelled();
+		}
 		$current['items'][ $index ]['status'] = 'done';
 		$current['items'][ $index ]['state']  = array();
 		$this->update( $id, array( 'items' => $current['items'] ) );

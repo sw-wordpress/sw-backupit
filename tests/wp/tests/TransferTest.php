@@ -248,6 +248,35 @@ class TransferTest extends WP_UnitTestCase {
 		$this->assertDirectoryDoesNotExist( \SWBackupIt\WordPress\Support\Settings::staging_dir() . '/tmp/transfer-' . $again['id'] );
 	}
 
+	public function test_recovery_package_cancelled_during_the_upload_stays_cancelled(): void {
+		$target = $this->target( 'Late cancel' );
+		$id     = $this->run_profile( $this->profile() )['backup_id'];
+		$queued = $this->request( 'POST', '/backups/' . $id . '/transfer', array( 'target_id' => (int) $target['id'], 'package' => true ) )->get_data();
+		$option = \SWBackupIt\WordPress\Runner\TransferService::OPTION;
+		// The user cancels right after the package was built, while the worker uploads it.
+		$cancel = static function ( $old_value, $value ) use ( &$cancel, $option ): void {
+			foreach ( (array) $value as $index => $transfer ) {
+				if ( ! empty( $transfer['items'][0]['state']['built'] ) ) {
+					remove_action( 'update_option_' . $option, $cancel );
+					$value[ $index ]['status'] = 'cancelled';
+					update_option( $option, $value, false );
+				}
+			}
+		};
+		add_action( 'update_option_' . $option, $cancel, 10, 2 );
+		$completed = 0;
+		add_action(
+			'swbi_backup_transferred',
+			static function () use ( &$completed ): void {
+				++$completed;
+			}
+		);
+
+		$this->assertSame( 'cancelled', wp_list_pluck( $this->finish_transfers(), 'status', 'id' )[ $queued['id'] ] );
+		$this->assertSame( 0, $completed, 'no completion event for a cancelled transfer' );
+		$this->assertDirectoryDoesNotExist( \SWBackupIt\WordPress\Support\Settings::staging_dir() . '/tmp/transfer-' . $queued['id'] );
+	}
+
 	public function test_recovery_package_needs_a_local_copy_and_survives_cancel(): void {
 		$target = $this->target( 'Vault' );
 		$id     = $this->run_profile( $this->profile() )['backup_id'];

@@ -179,4 +179,5 @@ See `docs/implementation-plan.md` and `docs/architecture.md`: NDJSON index (no p
   central directory in a side file, checkpoint (next entry, lengths) only after fsync; resume truncates to the checkpoint; a file whose
   size changed between ticks is rejected. `RecoveryPackageWriter::writeFile()`/`RecoveryPackage::build()` use it for `package`
   transfers (restore app of a dev checkout kept in the work dir); download/CLI still stream via ZipStream. S3 multipart state persisted.
-- Tests: ResumableZipWriterTest (4, incl. crash garbage, `unzip -t`), TransferTest (multi-tick build, resume, cancel).
+  A cancel during the upload stays cancelled (no completion, work dir removed).
+- Tests: ResumableZipWriterTest (4, incl. crash garbage, `unzip -t`), TransferTest (multi-tick build, resume, cancel, cancel during upload).
