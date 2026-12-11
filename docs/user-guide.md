@@ -72,8 +72,9 @@ and documents the result. Deleting needs confirmation. A regular background chec
 
 ## Restore (standalone)
 Restore never runs inside WordPress. In the UI choose *Restore* → *Prepare*: a copy of the restore application is placed in a directory with a random
-name and protected by a one-time token (shown once, valid 1 hour). Open the shown URL (HTTPS recommended), sign in, choose the backup, confirm the
-target directory and database name by typing them again, review verification and comparison, and start. Progress is saved; reload to resume. After
+name and protected by a one-time token (shown once, valid 1 hour). Open the shown URL (HTTPS recommended), sign in, choose the backup, enter the
+target directory (checked while typing: exists, writable, permitted, separate from the backups; the migration's new path follows it) and the
+database, review verification, comparison, target and database on the check page, and start. Progress is saved; reload to resume. After
 success the wizard locks itself and removes its files. The command line works the same way and is independent of WordPress:
 
 ```bash

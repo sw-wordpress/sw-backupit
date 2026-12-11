@@ -197,9 +197,9 @@ final class SingleFileRestoreHttpTest extends TestCase
 
         $newUrl = 'https://new.example.org/blog';
         $preflight = $this->http('?a=preflight', [
-            'csrf' => $csrf, 'backup_id' => $job->backupId, 'restore_files' => '1', 'target' => (string) realpath($docroot), 'confirm_target' => (string) realpath($docroot),
+            'csrf' => $csrf, 'backup_id' => $job->backupId, 'restore_files' => '1', 'target' => (string) realpath($docroot),
             'overwrite' => 'if_different', 'restore_database' => '1', 'db_host' => $newDb->host, 'db_port' => (string) $newDb->port, 'db_name' => $newDb->name,
-            'confirm_db' => $newDb->name, 'db_user' => $newDb->user, 'db_password' => $newDb->password, 'old_url' => 'https://old.example.com', 'new_url' => $newUrl,
+            'db_user' => $newDb->user, 'db_password' => $newDb->password, 'old_url' => 'https://old.example.com', 'new_url' => $newUrl,
             'old_path' => $site, 'new_path' => (string) realpath($docroot),
         ]);
         self::assertSame(200, $preflight['status'], $preflight['body']);

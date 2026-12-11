@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   var body = document.body;
+  settings();
   if (body.getAttribute('data-extract')) { extract(); return; }
   if (!body.getAttribute('data-run')) { return; }
   var csrf = body.getAttribute('data-csrf') || '';
@@ -39,6 +40,50 @@
       });
   }
   tick();
+
+  // Settings form: check the target directory while typing; the migration's new path follows it until edited by hand.
+  function settings() {
+    var target = document.querySelector('input[name="target"][data-check]');
+    if (!target) { return; }
+    var output = document.getElementById('target-check');
+    var follower = document.querySelector('input[data-follows="target"]');
+    var csrfField = target.form ? target.form.querySelector('input[name="csrf"]') : null;
+    var following = follower !== null && (follower.value === '' || follower.value === target.value);
+    var timer = null;
+    var sequence = 0;
+    if (follower) {
+      follower.addEventListener('input', function () { following = follower.value === ''; });
+    }
+    function render(result) {
+      output.textContent = '';
+      output.className = 'target-check ' + (result.ok ? 'ok' : 'error');
+      (result.messages || []).forEach(function (message) {
+        var line = document.createElement('span');
+        line.className = 'target-check-' + message.level;
+        line.textContent = message.text;
+        output.appendChild(line);
+      });
+      target.setAttribute('aria-invalid', result.ok ? 'false' : 'true');
+      if (result.ok && result.path && following && follower) { follower.value = result.path; }
+    }
+    function check() {
+      var current = ++sequence;
+      var data = new FormData();
+      data.append('target', target.value);
+      output.className = 'target-check muted';
+      output.textContent = target.getAttribute('data-t-checking') || '…';
+      fetch('?a=check_target', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': csrfField ? csrfField.value : '' }, body: data })
+        .then(function (response) { return response.json(); })
+        .then(function (result) { if (current === sequence) { render(result); } })
+        .catch(function () { if (current === sequence) { output.textContent = ''; } });
+    }
+    target.addEventListener('input', function () {
+      if (following && follower) { follower.value = target.value; }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(check, 350);
+    });
+    check();
+  }
 
   // Single-file mode: extract the recovery package step by step, then continue with the settings.
   function extract() {

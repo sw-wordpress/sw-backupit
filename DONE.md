@@ -167,3 +167,9 @@ See `docs/implementation-plan.md` and `docs/architecture.md`: NDJSON index (no p
 - Transfer mode `package` (REST `package`, WP-CLI `--package`, dialog option): recovery package of the local chain built in the work
   directory (checkpointed), uploaded as `sw-backupit-recovery-<id>.zip` and verified; not registered as a location, cancel never touches a
   managed copy. Tests: TransferTest (2), backup-dialogs.test.ts (2).
+
+## 2026-12-11 – Restore wizard: single entry with live target check
+- Settings form without `confirm_target`/`confirm_db`; `WebApp::targetCheck()` (absolute, exists, not `/`, allowed roots, not overlapping the
+  backups, writable, WordPress hint) serves `POST ?a=check_target` (CSRF) and the preflight. `restore.js` checks after 350 ms and lets the
+  migration's new path follow the target until it is edited by hand. The CLI keeps `--confirm-target`/`--confirm-database`.
+- Tests: WebWizardTest (live check), restore-script.test.ts (jsdom, real restore.js), adjusted wizard/single-file/E2E flows.

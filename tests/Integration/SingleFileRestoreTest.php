@@ -139,7 +139,7 @@ final class SingleFileRestoreTest extends TestCase
         self::assertStringContainsString('value="' . $this->root . '"', $form);
 
         $plan = [
-            'csrf' => $csrf, 'backup_id' => $this->backupId, 'restore_files' => '1', 'target' => $this->root, 'confirm_target' => (string) realpath($this->root),
+            'csrf' => $csrf, 'backup_id' => $this->backupId, 'restore_files' => '1', 'target' => $this->root,
             'old_url' => 'https://old.example.com', 'new_url' => 'https://new.example.org/blog',
         ];
         $preflight = $this->call('POST', ['a' => 'preflight'], $plan, $session);
@@ -192,8 +192,8 @@ final class SingleFileRestoreTest extends TestCase
         $this->call('POST', ['a' => 'extract'], ['csrf' => $csrf, 'archive' => $this->package], $session);
         $this->call('POST', ['a' => 'extract_tick'], ['csrf' => $csrf], $session);
         $plan = [
-            'csrf' => $csrf, 'backup_id' => $this->backupId, 'restore_files' => '1', 'target' => $this->root, 'confirm_target' => (string) realpath($this->root),
-            'restore_database' => '1', 'db_host' => '127.0.0.1', 'db_port' => '1', 'db_name' => 'site', 'confirm_db' => 'site', 'db_user' => 'u', 'db_password' => 'p',
+            'csrf' => $csrf, 'backup_id' => $this->backupId, 'restore_files' => '1', 'target' => $this->root,
+            'restore_database' => '1', 'db_host' => '127.0.0.1', 'db_port' => '1', 'db_name' => 'site', 'db_user' => 'u', 'db_password' => 'p',
         ];
         $preflight = $this->call('POST', ['a' => 'preflight'], $plan, $session);
         self::assertStringContainsString('Environment check failed', $preflight->body);

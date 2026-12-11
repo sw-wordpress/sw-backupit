@@ -204,8 +204,9 @@ final class View
         }
         if ($hasFiles) {
             $html .= '<fieldset><legend>' . self::e(self::t('Files')) . '</legend><label class="check"><input type="checkbox" name="restore_files" value="1" checked> ' . self::e(self::t('Restore files')) . '</label>'
-                . $field(self::t('Target directory (absolute path of the WordPress installation)'), '<input name="target" value="' . self::e($suggestedTarget) . '" required>')
-                . $field(self::t('Type the target directory again to confirm'), '<input name="confirm_target" required>')
+                . $field(self::t('Target directory (absolute path of the WordPress installation)'), '<input name="target" value="' . self::e($suggestedTarget) . '" required data-check'
+                    . ' aria-describedby="target-check" data-t-checking="' . self::e(self::t('Checking …')) . '">')
+                . '<p id="target-check" class="target-check muted" aria-live="polite"></p>'
                 . $field(self::t('Existing files'), '<select name="overwrite"><option value="if_different">' . self::e(self::t('Overwrite only if different')) . '</option><option value="always">' . self::e(self::t('Always overwrite')) . '</option><option value="never">' . self::e(self::t('Never overwrite')) . '</option></select>')
                 . $field(self::t('Only these paths (optional, one per line)'), '<textarea name="paths" rows="3" placeholder="wp-content/uploads"></textarea>') . '</fieldset>';
         } else {
@@ -215,10 +216,10 @@ final class View
             $html .= '<fieldset><legend>' . self::e(self::t('Database')) . '</legend><label class="check"><input type="checkbox" name="restore_database" value="1" checked> ' . self::e(self::t('Restore the database (existing tables with the same names are dropped)')) . '</label>'
                 . '<p class="muted">' . self::e(self::t('Enter the database of the new installation. The restored wp-config.php receives these settings.')) . '</p>'
                 . $field(self::t('Host'), '<input name="db_host" value="' . $default('db_host', 'localhost') . '">') . $field(self::t('Port'), '<input name="db_port" value="3306">')
-                . $field(self::t('Database name'), '<input name="db_name" value="' . self::e($suggestedDb) . '">') . $field(self::t('Type the database name again to confirm'), '<input name="confirm_db">')
+                . $field(self::t('Database name'), '<input name="db_name" value="' . self::e($suggestedDb) . '">')
                 . $field(self::t('User'), '<input name="db_user" value="' . $default('db_user') . '">') . $field(self::t('Password'), '<input type="password" name="db_password" autocomplete="off">') . '</fieldset>'
                 . '<fieldset><legend>' . self::e(self::t('Migration (optional)')) . '</legend><p class="muted">' . self::e(self::t('For a new domain or directory, every occurrence of the old URL and path is replaced, also inside serialized data. Leave the new values empty to keep them.')) . '</p>' . $field(self::t('Old URL'), '<input name="old_url" value="' . self::e($source['site_url'] ?? '') . '">') . $field(self::t('New URL'), '<input name="new_url" value="' . $default('new_url') . '" placeholder="https://new-domain.example/wordpress">')
-                . $field(self::t('Old path'), '<input name="old_path" value="' . self::e($source['root_path'] ?? '') . '">') . $field(self::t('New path'), '<input name="new_path" value="' . $default('new_path') . '">')
+                . $field(self::t('Old path'), '<input name="old_path" value="' . self::e($source['root_path'] ?? '') . '">') . $field(self::t('New path'), '<input name="new_path" value="' . $default('new_path') . '" data-follows="target">')
                 . $field(self::t('New table prefix'), '<input name="new_prefix" placeholder="' . self::e($source['table_prefix'] ?? 'wp_') . '">') . '</fieldset>';
         }
 
