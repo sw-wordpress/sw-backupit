@@ -578,9 +578,17 @@ const it: Schema = {
       cancel: 'Annulla trasferimento',
       progress: 'Avanzamento del trasferimento',
       withBases: 'incluso {n} backup di base | inclusi {n} backup di base',
+      package: 'Pacchetto di recupero (ZIP)',
+      packageHint:
+        'Scrive sw-backupit-recovery-….zip con tutti i backup di base nella radice della destinazione, ad esempio per lo script di ripristino. È una copia esterna: non è elencata come posizione del backup, non viene verificata di nuovo e non viene rimossa dalla conservazione.',
+      packageNoLocal:
+        'Un pacchetto di recupero viene creato dalla copia locale del backup. Scarica prima il backup da una destinazione di archiviazione.',
+      startPackage: 'Scrivi pacchetto di recupero',
+      packageWritten: 'Pacchetto di recupero scritto.',
       summary: {
         copy: 'Copia da {source} a {target}',
         move: 'Spostamento da {source} a {target}',
+        package: 'Pacchetto di recupero da {source} a {target}',
       },
       listTitle: 'Trasferimenti',
     },

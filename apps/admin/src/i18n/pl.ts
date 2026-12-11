@@ -576,9 +576,17 @@ const pl: Schema = {
       cancel: 'Anuluj transfer',
       progress: 'Postęp transferu',
       withBases: 'kopie bazowe: {n} | kopie bazowe: {n}',
+      package: 'Pakiet odzyskiwania (ZIP)',
+      packageHint:
+        'Zapisuje sw-backupit-recovery-….zip ze wszystkimi kopiami bazowymi w katalogu głównym miejsca docelowego, np. dla skryptu przywracania. To kopia zewnętrzna: nie jest wymieniana jako lokalizacja kopii, nie jest ponownie weryfikowana ani usuwana przez retencję.',
+      packageNoLocal:
+        'Pakiet odzyskiwania jest tworzony z lokalnej kopii. Najpierw pobierz kopię z miejsca docelowego.',
+      startPackage: 'Zapisz pakiet odzyskiwania',
+      packageWritten: 'Pakiet odzyskiwania zapisany.',
       summary: {
         copy: 'Kopiowanie z {source} do {target}',
         move: 'Przenoszenie z {source} do {target}',
+        package: 'Pakiet odzyskiwania z {source} do {target}',
       },
       listTitle: 'Transfery',
     },

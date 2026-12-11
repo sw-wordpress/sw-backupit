@@ -1135,7 +1135,16 @@ export function handle(req: MockRequest): MockResponse {
       const targetId = Number(body.target_id);
       const target = targets.find((x) => x.id === targetId);
       if (!target) return wpError(400, 'swbi_error', 'The storage target does not exist.');
-      if (b.locations.some((l) => l.target_id === targetId && l.status === 'verified'))
+      if (body.package === true && body.move === true)
+        return wpError(
+          400,
+          'swbi_invalid_param',
+          'A recovery package can only be copied, not moved.',
+        );
+      if (
+        body.package !== true &&
+        b.locations.some((l) => l.target_id === targetId && l.status === 'verified')
+      )
         return wpError(
           409,
           'swbi_conflict',
@@ -1148,7 +1157,7 @@ export function handle(req: MockRequest): MockResponse {
       const tr: Transfer = {
         id: uuid().replace(/-/g, '').slice(0, 12),
         backup_id: b.id,
-        mode: body.move ? 'move' : 'copy',
+        mode: body.package === true ? 'package' : body.move ? 'move' : 'copy',
         status: 'running',
         error: null,
         source_id: sourceId,

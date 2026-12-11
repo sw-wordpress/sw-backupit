@@ -582,9 +582,17 @@ const fr: Schema = {
       cancel: 'Annuler le transfert',
       progress: 'Progression du transfert',
       withBases: 'avec {n} sauvegarde de base | avec {n} sauvegardes de base',
+      package: 'Paquet de récupération (ZIP)',
+      packageHint:
+        'Écrit sw-backupit-recovery-….zip avec toutes les sauvegardes de base à la racine de la cible de stockage, par exemple pour le script de restauration. C’est une copie externe : elle n’est pas listée comme emplacement de la sauvegarde, n’est pas revérifiée et n’est pas supprimée par la rétention.',
+      packageNoLocal:
+        'Un paquet de récupération est créé à partir de la copie locale de la sauvegarde. Téléchargez d’abord la sauvegarde depuis une cible de stockage.',
+      startPackage: 'Écrire le paquet de récupération',
+      packageWritten: 'Paquet de récupération écrit.',
       summary: {
         copy: 'Copie de {source} vers {target}',
         move: 'Déplacement de {source} vers {target}',
+        package: 'Paquet de récupération de {source} vers {target}',
       },
       listTitle: 'Transferts',
     },

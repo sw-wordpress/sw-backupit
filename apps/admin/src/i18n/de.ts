@@ -576,9 +576,17 @@ const de = {
       cancel: 'Übertragung abbrechen',
       progress: 'Fortschritt der Übertragung',
       withBases: 'inklusive {n} Basis-Backup | inklusive {n} Basis-Backups',
+      package: 'Recovery-Paket (ZIP)',
+      packageHint:
+        'Schreibt sw-backupit-recovery-….zip mit allen Basis-Backups in das Stammverzeichnis des Speicherziels, z. B. für das Restore-Script. Es ist eine externe Ablage: nicht als Ablageort des Backups geführt, nicht erneut geprüft und nicht von der Aufbewahrung entfernt.',
+      packageNoLocal:
+        'Ein Recovery-Paket wird aus der lokalen Kopie des Backups erstellt. Laden Sie das Backup zuerst von einem Speicherziel herunter.',
+      startPackage: 'Recovery-Paket schreiben',
+      packageWritten: 'Recovery-Paket geschrieben.',
       summary: {
         copy: 'Kopie von {source} nach {target}',
         move: 'Verschieben von {source} nach {target}',
+        package: 'Recovery-Paket von {source} nach {target}',
       },
       listTitle: 'Übertragungen',
     },

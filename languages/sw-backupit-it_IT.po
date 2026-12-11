@@ -555,7 +555,7 @@ msgid "Open source by Stefan Warnat – free to use, free to change, better toge
 msgstr "Open source di Stefan Warnat – libero da usare, libero da modificare, migliori insieme."
 
 #: packages/wordpress/src/Repository/BackupRepository.php:239
-#: packages/wordpress/src/Runner/TransferService.php:520
+#: packages/wordpress/src/Runner/TransferService.php:643
 msgid "Local staging"
 msgstr "Staging locale"
 
@@ -595,63 +595,63 @@ msgstr "La destinazione «%s» è immutabile; la copia del backup viene mantenut
 msgid "Storage target \"%s\" could not be cleaned; the backup is kept."
 msgstr "Non è stato possibile pulire la destinazione «%s»; il backup viene mantenuto."
 
-#: packages/wordpress/src/Rest/BackupsController.php:229
+#: packages/wordpress/src/Rest/BackupsController.php:233
 msgid "A restore is never executed inside WordPress. Use \"Prepare restore\" and continue in the standalone restore application (or the restore CLI)."
 msgstr "Un ripristino non viene mai eseguito all'interno di WordPress. Utilizzare \"Prepara ripristino\" e proseguire nell'applicazione di ripristino autonoma (o nella CLI di ripristino)."
 
-#: packages/wordpress/src/Rest/BackupsController.php:242
+#: packages/wordpress/src/Rest/BackupsController.php:246
 msgid "Moving a backup removes the source copy and needs the permission to delete backups."
 msgstr "Lo spostamento rimuove la copia sulla sorgente e richiede l’autorizzazione a eliminare i backup."
 
-#: packages/wordpress/src/Rest/BackupsController.php:256
+#: packages/wordpress/src/Rest/BackupsController.php:260
 msgid "No running transfer with this id."
 msgstr "Nessun trasferimento in corso con questo ID."
 
-#: packages/wordpress/src/Rest/BackupsController.php:265
-#: packages/wordpress/src/Rest/BackupsController.php:303
-#: packages/wordpress/src/Rest/BackupsController.php:334
-#: packages/wordpress/src/Rest/BackupsController.php:347
-#: packages/wordpress/src/Rest/BackupsController.php:369
-#: packages/wordpress/src/Rest/BackupsController.php:395
-#: packages/wordpress/src/Rest/BackupsController.php:406
-#: packages/wordpress/src/Rest/BackupsController.php:479
-#: packages/wordpress/src/Rest/BackupsController.php:516
+#: packages/wordpress/src/Rest/BackupsController.php:269
+#: packages/wordpress/src/Rest/BackupsController.php:307
+#: packages/wordpress/src/Rest/BackupsController.php:338
+#: packages/wordpress/src/Rest/BackupsController.php:351
+#: packages/wordpress/src/Rest/BackupsController.php:373
+#: packages/wordpress/src/Rest/BackupsController.php:399
+#: packages/wordpress/src/Rest/BackupsController.php:410
+#: packages/wordpress/src/Rest/BackupsController.php:483
+#: packages/wordpress/src/Rest/BackupsController.php:520
 #: packages/wordpress/src/Runner/RestoreTestService.php:26
-#: packages/wordpress/src/Runner/TransferService.php:76
+#: packages/wordpress/src/Runner/TransferService.php:81
 msgid "Backup not found."
 msgstr "Backup non trovato."
 
-#: packages/wordpress/src/Rest/BackupsController.php:269
+#: packages/wordpress/src/Rest/BackupsController.php:273
 msgid "The mode must be metadata or sha256."
 msgstr "La modalità deve essere metadata o sha256."
 
-#: packages/wordpress/src/Rest/BackupsController.php:350
+#: packages/wordpress/src/Rest/BackupsController.php:354
 msgid "Deleting a backup requires confirming its id."
 msgstr "L'eliminazione di un backup richiede la conferma del suo ID."
 
-#: packages/wordpress/src/Rest/BackupsController.php:353
+#: packages/wordpress/src/Rest/BackupsController.php:357
 msgid "The backup is protected. Remove the protection first."
 msgstr "Il backup è protetto. Rimuovere prima la protezione."
 
-#: packages/wordpress/src/Rest/BackupsController.php:373
+#: packages/wordpress/src/Rest/BackupsController.php:377
 msgid "There is no local copy of this backup to verify. Its copies on the storage targets are verified during upload; download the backup from a storage target to verify it here."
 msgstr "Non esiste una copia locale di questo backup da verificare. Le copie sulle destinazioni di archiviazione vengono verificate durante il caricamento; scarica il backup da una destinazione per verificarlo qui."
 
-#: packages/wordpress/src/Rest/BackupsController.php:464
+#: packages/wordpress/src/Rest/BackupsController.php:468
 msgid "Cannot read the file."
 msgstr "Impossibile leggere il file."
 
-#: packages/wordpress/src/Rest/BackupsController.php:482
+#: packages/wordpress/src/Rest/BackupsController.php:486
 msgid "The backup has no complete local copy. Download it from a storage target first."
 msgstr "Il backup non ha una copia locale completa. Scaricalo prima da una destinazione di archiviazione."
 
-#: packages/wordpress/src/Rest/BackupsController.php:486
+#: packages/wordpress/src/Rest/BackupsController.php:490
 #: packages/wordpress/src/Rest/BaseController.php:119
-#: packages/wordpress/src/Runner/TransferService.php:314
+#: packages/wordpress/src/Runner/TransferService.php:357
 msgid "An unexpected error occurred."
 msgstr "Si è verificato un errore imprevisto."
 
-#: packages/wordpress/src/Rest/BackupsController.php:538
+#: packages/wordpress/src/Rest/BackupsController.php:542
 msgid "The requested file does not exist."
 msgstr "Il file richiesto non esiste."
 
@@ -743,7 +743,7 @@ msgid "The profile is used by a schedule. Delete the schedule first."
 msgstr "Il profilo è utilizzato da una pianificazione. Eliminare prima la pianificazione."
 
 #: packages/wordpress/src/Rest/ProfilesController.php:189
-#: packages/wordpress/src/Runner/TransferService.php:83
+#: packages/wordpress/src/Runner/TransferService.php:88
 #: packages/wordpress/src/Support/CoreMessages.php:229
 msgid "The storage target does not exist."
 msgstr "La destinazione di archiviazione non esiste."
@@ -992,37 +992,54 @@ msgstr "Ripristino di prova di un backup riuscito"
 msgid "The automated test restore of backup %s succeeded."
 msgstr "Il ripristino di prova automatico del backup %s è riuscito."
 
-#: packages/wordpress/src/Runner/TransferService.php:79
+#: packages/wordpress/src/Runner/TransferService.php:84
 msgid "Only complete, intact backups can be copied or moved."
 msgstr "Solo i backup completi e integri possono essere copiati o spostati."
 
-#: packages/wordpress/src/Runner/TransferService.php:86
+#: packages/wordpress/src/Runner/TransferService.php:94
 msgid "The backup is already stored on this storage target."
 msgstr "Il backup è già archiviato su questa destinazione."
 
-#: packages/wordpress/src/Runner/TransferService.php:90
+#: packages/wordpress/src/Runner/TransferService.php:98
 msgid "The selected source holds no verified copy of the backup."
 msgstr "La sorgente selezionata non contiene una copia verificata del backup."
 
-#: packages/wordpress/src/Runner/TransferService.php:93
+#: packages/wordpress/src/Runner/TransferService.php:101
 msgid "Source and destination must be different."
 msgstr "Sorgente e destinazione devono essere diverse."
 
-#: packages/wordpress/src/Runner/TransferService.php:98
+#: packages/wordpress/src/Runner/TransferService.php:106
 msgid "The backup cannot be removed from the source (immutable storage target or retention lock). Copy it instead."
 msgstr "Il backup non può essere rimosso dalla sorgente (destinazione immutabile o periodo di blocco). Lo copi invece."
 
 #. translators: %s: backup id
-#: packages/wordpress/src/Runner/TransferService.php:112
+#: packages/wordpress/src/Runner/TransferService.php:120
 #, php-format
 msgid "The base backup %s has no copy that can be transferred."
 msgstr "Il backup di base %s non ha alcuna copia trasferibile."
 
-#: packages/wordpress/src/Runner/TransferService.php:140
+#: packages/wordpress/src/Runner/TransferService.php:143
+msgid "A recovery package can only be copied, not moved."
+msgstr "Un pacchetto di recupero può solo essere copiato, non spostato."
+
+#: packages/wordpress/src/Runner/TransferService.php:149
+msgid "A recovery package needs a complete local copy of the backup and its base backups. Download it from a storage target first."
+msgstr "Un pacchetto di recupero richiede una copia locale completa del backup e dei suoi backup di base. Scaricalo prima da una destinazione di archiviazione."
+
+#: packages/wordpress/src/Runner/TransferService.php:182
 msgid "The backup is already being copied or moved."
 msgstr "Il backup è già in fase di copia o spostamento."
 
-#: packages/wordpress/src/Runner/TransferService.php:412
+#: packages/wordpress/src/Runner/TransferService.php:464
+#: packages/wordpress/src/Runner/TransferService.php:473
+msgid "The recovery package cannot be written."
+msgstr "Il pacchetto di recupero non può essere scritto."
+
+#: packages/wordpress/src/Runner/TransferService.php:485
+msgid "The recovery package failed verification on the storage target."
+msgstr "Il pacchetto di recupero non ha superato la verifica sulla destinazione di archiviazione."
+
+#: packages/wordpress/src/Runner/TransferService.php:534
 msgid "The backup was copied, but it cannot be removed from the source (immutable storage target or retention lock)."
 msgstr "Il backup è stato copiato, ma non può essere rimosso dalla sorgente (destinazione immutabile o periodo di blocco)."
 

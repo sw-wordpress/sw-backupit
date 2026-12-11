@@ -164,3 +164,6 @@ See `docs/implementation-plan.md` and `docs/architecture.md`: NDJSON index (no p
 - `POST /storage-targets/{id}/restore-script` (`RestoreScriptWriter`: install app, build, upload, verify, remove scratch copy), audit action
   `restore_script_written`, admin sheet **Restore script** with password confirmation.
 - Tests: SingleFileRestorePasswordTest (6), SingleFileRestoreHttpTest (password sign-in over `php -S`), StoragePhaseTest (REST), sheets.test.ts.
+- Transfer mode `package` (REST `package`, WP-CLI `--package`, dialog option): recovery package of the local chain built in the work
+  directory (checkpointed), uploaded as `sw-backupit-recovery-<id>.zip` and verified; not registered as a location, cancel never touches a
+  managed copy. Tests: TransferTest (2), backup-dialogs.test.ts (2).

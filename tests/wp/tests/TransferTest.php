@@ -101,6 +101,10 @@ class TransferTest extends WP_UnitTestCase {
 		return $this->request( 'GET', '/transfers' )->get_data();
 	}
 
+	private function status_of( string $transfer_id ): string {
+		return (string) wp_list_pluck( $this->finish_transfers(), 'status', 'id' )[ $transfer_id ];
+	}
+
 	public function test_run_now_can_use_another_destination(): void {
 		$target  = $this->target( 'Quick' );
 		$profile = $this->profile();
@@ -166,6 +170,69 @@ class TransferTest extends WP_UnitTestCase {
 		$this->assertSame( 'verified', $this->locations( $full['backup_id'] )[ (int) $target['id'] ] );
 		$this->assertTrue( BackgroundChecks::has_local_data( $full['backup_id'] ), 'base backups are copied, never moved' );
 		$this->assertFalse( BackgroundChecks::has_local_data( $incremental['backup_id'] ) );
+	}
+
+	public function test_recovery_package_is_written_as_an_external_copy(): void {
+		$target  = $this->target( 'Webspace' );
+		$profile = $this->profile();
+		$full    = $this->run_profile( $profile );
+		$this->request( 'PUT', '/profiles/' . $profile, array( 'type' => 'incremental' ) );
+		$id    = $this->run_profile( $profile )['backup_id'];
+		$route = '/backups/' . $id . '/transfer';
+
+		$this->assertSame( 400, $this->request( 'POST', $route, array( 'target_id' => (int) $target['id'], 'package' => true, 'move' => true ) )->get_status(), 'a package is never moved' );
+		$queued = $this->request( 'POST', $route, array( 'target_id' => (int) $target['id'], 'package' => true ) );
+		$this->assertSame( 202, $queued->get_status(), wp_json_encode( $queued->get_data() ) );
+		$this->assertSame( 'package', $queued->get_data()['mode'] );
+		$this->assertSame( array( $id ), $queued->get_data()['backups'] );
+		$this->assertSame( 'completed', $this->status_of( $queued->get_data()['id'] ) );
+
+		$zip_file = $target['path'] . '/sw-backupit-recovery-' . $id . '.zip';
+		$this->assertFileExists( $zip_file );
+		$zip = new ZipArchive();
+		$this->assertTrue( $zip->open( $zip_file ) );
+		$this->assertNotFalse( $zip->locateName( 'backups/' . $id . '/manifest.json' ) );
+		$this->assertNotFalse( $zip->locateName( 'backups/' . $full['backup_id'] . '/manifest.json' ), 'the base backup is part of the package' );
+		$zip->close();
+		$this->assertSame( array( 'sw-backupit-recovery-' . $id . '.zip' ), array_values( array_diff( scandir( $target['path'] ), array( '.', '..' ) ) ), 'no backup directory on the target' );
+		$this->assertArrayNotHasKey( (int) $target['id'], $this->locations( $id ), 'not a managed location' );
+		$this->assertTrue( BackgroundChecks::has_local_data( $id ) );
+		$this->assertSame( array(), glob( \SWBackupIt\WordPress\Support\Settings::staging_dir() . '/tmp/transfer-*' ) ?: array(), 'the work directory is removed' );
+
+		// Again onto the same target (it holds no managed copy), and onto a target with a managed copy.
+		$again = $this->request( 'POST', $route, array( 'target_id' => (int) $target['id'], 'package' => true ) );
+		$this->assertSame( 202, $again->get_status() );
+		$this->assertSame( 'completed', $this->status_of( $again->get_data()['id'] ) );
+		$managed = $this->target( 'Managed' );
+		$this->request( 'POST', $route, array( 'target_id' => (int) $managed['id'] ) );
+		$this->finish_transfers();
+		$beside = $this->request( 'POST', $route, array( 'target_id' => (int) $managed['id'], 'package' => true ) );
+		$this->assertSame( 202, $beside->get_status() );
+		$this->assertSame( 'completed', $this->status_of( $beside->get_data()['id'] ) );
+		$this->assertFileExists( $managed['path'] . '/' . $id . '/manifest.json' );
+		$this->assertFileExists( $managed['path'] . '/sw-backupit-recovery-' . $id . '.zip' );
+	}
+
+	public function test_recovery_package_needs_a_local_copy_and_survives_cancel(): void {
+		$target = $this->target( 'Vault' );
+		$id     = $this->run_profile( $this->profile() )['backup_id'];
+		$this->request( 'POST', '/backups/' . $id . '/transfer', array( 'target_id' => (int) $target['id'] ) );
+		$this->finish_transfers();
+
+		// Cancelled before it ran: the managed copy on the target is not touched by the cleanup.
+		$queued = $this->request( 'POST', '/backups/' . $id . '/transfer', array( 'target_id' => (int) $target['id'], 'package' => true ) )->get_data();
+		$this->assertSame( 200, $this->request( 'POST', '/transfers/' . $queued['id'] . '/cancel' )->get_status() );
+		$statuses = wp_list_pluck( $this->finish_transfers(), 'status', 'id' );
+		$this->assertSame( 'cancelled', $statuses[ $queued['id'] ] );
+		$this->assertFileExists( $target['path'] . '/' . $id . '/manifest.json' );
+
+		$other = $this->target( 'Other' );
+		$this->request( 'POST', '/backups/' . $id . '/transfer', array( 'target_id' => (int) $other['id'], 'source_id' => 0, 'move' => true ) );
+		$this->finish_transfers();
+		$this->assertFalse( BackgroundChecks::has_local_data( $id ) );
+		$refused = $this->request( 'POST', '/backups/' . $id . '/transfer', array( 'target_id' => (int) $target['id'], 'package' => true ) );
+		$this->assertSame( 400, $refused->get_status() );
+		$this->assertStringContainsString( 'local copy', $refused->as_error()->get_error_message() );
 	}
 
 	public function test_cancelled_transfers_can_be_cleaned_after_staging_becomes_public(): void {

@@ -11,9 +11,11 @@ Enable **Protect from deletion and retention** for copies that must be preserved
 ## Copy or move to another target
 
 1. Open **Copy / move** for the backup. Select the verified source and destination **Storage target**.
-2. Choose **Copy** to keep the source, or **Move** to remove the source copy only after destination verification. Moving requires deletion permission and is refused for immutable/locked sources.
+2. Choose **Copy** to keep the source, or **Move** to remove the source copy only after destination verification. Moving requires deletion permission and is refused for immutable/locked sources. **Recovery package (ZIP)** writes `sw-backupit-recovery-<id>.zip` (with all base backups) into the root of the storage target instead, for example next to the [restore script](#restore-script-on-a-storage-target).
 3. Start the transfer and follow **Transfers** above the list. Transfers run in the background; the dialog can be closed.
 4. Confirm the destination in **Locations** and check any error before removing other copies.
+
+A recovery package is an external copy: it is built from the local copy (download the backup first if it is only stored remotely), needs free space for the ZIP in the staging directory, is not listed under **Locations**, not verified again and not removed by retention. Delete it yourself when you no longer need it.
 
 Missing base backups are copied along. A move never removes those bases from the source. Encrypted files remain encrypted during transfer and copying does not require the decryption key. A transfer is not a restore or a migration of the live website.
 
@@ -70,7 +72,7 @@ A reload continues an interrupted extraction or restore. If the script reports a
 
 #### Restore script on a storage target
 
-Under **Storage targets**, **Restore script** writes `backupit-restore.php` into the root of the target (with its base directory or prefix), replacing an existing copy. Enter a password of at least 12 characters twice. The file stores only the SHA-256 hash of the password; the password cannot be shown again. Signing in then uses this password instead of the token file, and works again after a sign-out. Five wrong attempts lock the sign-in for 15 minutes. Writing the script again with a new password ends open sessions.
+The script only lists recovery packages (ZIP) next to it, not backup directories; write the package to the same target with **Copy / move → Recovery package (ZIP)**. Under **Storage targets**, **Restore script** writes `backupit-restore.php` into the root of the target (with its base directory or prefix), replacing an existing copy. Enter a password of at least 12 characters twice. The file stores only the SHA-256 hash of the password; the password cannot be shown again. Signing in then uses this password instead of the token file, and works again after a sign-out. Five wrong attempts lock the sign-in for 15 minutes. Writing the script again with a new password ends open sessions.
 
 If the storage target is reachable over the web (for example an FTP target in a web directory), the script can be opened there at once. Use a long, unique password, and remove the script when you no longer need it.
 

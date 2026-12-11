@@ -550,9 +550,17 @@ const en: Schema = {
       cancel: 'Cancel transfer',
       progress: 'Transfer progress',
       withBases: 'including {n} base backup | including {n} base backups',
+      package: 'Recovery package (ZIP)',
+      packageHint:
+        'Writes sw-backupit-recovery-….zip with all base backups into the root of the storage target, for example for the restore script. It is an external copy: not listed as a location of the backup, not verified again and not removed by retention.',
+      packageNoLocal:
+        'A recovery package is built from the local copy of the backup. Download the backup from a storage target first.',
+      startPackage: 'Write recovery package',
+      packageWritten: 'Recovery package written.',
       summary: {
         copy: 'Copy from {source} to {target}',
         move: 'Move from {source} to {target}',
+        package: 'Recovery package from {source} to {target}',
       },
       listTitle: 'Transfers',
     },

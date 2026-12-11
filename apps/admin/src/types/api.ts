@@ -255,7 +255,8 @@ export type TransferStatus = 'queued' | 'running' | 'completed' | 'failed' | 'ca
 export interface Transfer {
   id: string;
   backup_id: string;
-  mode: 'copy' | 'move';
+  /** package: recovery package (ZIP) written as an external copy, not a managed location. */
+  mode: 'copy' | 'move' | 'package';
   status: TransferStatus;
   error: string | null;
   /** 0 = local staging. */
@@ -276,6 +277,8 @@ export interface TransferInput {
   /** null = local copy when available, else a verified storage target. */
   source_id: number | null;
   move: boolean;
+  /** Write the recovery package (ZIP) of the local copy instead of a managed copy (never with move). */
+  package?: boolean;
 }
 
 export interface BackupFilters {

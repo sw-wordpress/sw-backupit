@@ -23,7 +23,10 @@ const { can } = useCapabilities();
 
 const targetId = ref<number | null>(null);
 const sourceId = ref<number | null>(null);
-const move = ref(false);
+/** copy/move keep a managed copy; package writes the recovery package (ZIP) as an external copy. */
+const mode = ref<'copy' | 'move' | 'package'>('copy');
+const move = computed(() => mode.value === 'move');
+const pkg = computed(() => mode.value === 'package');
 const starting = ref(false);
 const cancelling = ref(false);
 
@@ -31,7 +34,11 @@ const { transfers, load } = useTransfers((finished) => {
   if (finished.backup_id !== props.backup.id) return;
   if (finished.status === 'completed') {
     notify.success(
-      finished.mode === 'move' ? t('backups.transfer.moved') : t('backups.transfer.copied'),
+      finished.mode === 'move'
+        ? t('backups.transfer.moved')
+        : finished.mode === 'package'
+          ? t('backups.transfer.packageWritten')
+          : t('backups.transfer.copied'),
     );
   }
   emit('changed');
@@ -53,14 +60,16 @@ const verified = computed(() => props.backup.locations.filter((loc) => loc.statu
 const sourceOptions = computed(() =>
   verified.value.map((loc) => ({ label: loc.name, value: loc.target_id })),
 );
+/** A package is built from the local copy (with its base backups, checked by the server). */
+const hasLocal = computed(() => verified.value.some((loc) => loc.target_id === 0));
 const targetOptions = computed(() =>
   lookups.targets
-    .filter((target) => !verified.value.some((loc) => loc.target_id === target.id))
+    .filter((target) => pkg.value || !verified.value.some((loc) => loc.target_id === target.id))
     .map((target) => ({
       label: target.name,
       caption: t(`storage.types.${target.type}`),
       value: target.id,
-      disable: target.id === sourceId.value,
+      disable: !pkg.value && target.id === sourceId.value,
     })),
 );
 const sourceLocked = computed(() => {
@@ -76,7 +85,7 @@ watch(
   async (isOpen) => {
     if (!isOpen) return;
     targetId.value = null;
-    move.value = false;
+    mode.value = 'copy';
     sourceId.value = verified.value[0]?.target_id ?? null;
     void load();
     try {
@@ -88,8 +97,15 @@ watch(
   { immediate: true },
 );
 watch(sourceLocked, (locked) => {
-  if (locked) move.value = false;
+  if (locked && move.value) mode.value = 'copy';
 });
+watch(pkg, () => {
+  // The list of possible destinations differs between a managed copy and a package.
+  if (!targetOptions.value.some((o) => o.value === targetId.value)) targetId.value = null;
+});
+const canStart = computed(
+  () => targetId.value !== null && (pkg.value ? hasLocal.value : sourceId.value !== null),
+);
 
 async function start(): Promise<void> {
   if (targetId.value === null) return;
@@ -97,8 +113,9 @@ async function start(): Promise<void> {
   try {
     await useApi().backups.transfer(props.backup.id, {
       target_id: targetId.value,
-      source_id: sourceId.value,
+      source_id: pkg.value ? 0 : sourceId.value,
       move: move.value,
+      package: pkg.value,
     });
     notify.success(t('backups.transfer.queued'));
     await load();
@@ -183,6 +200,7 @@ async function cancel(): Promise<void> {
       <template v-if="!busy">
         <p v-if="verified.length === 0" class="swbi-muted">{{ t('backups.transfer.noSource') }}</p>
         <q-select
+          v-if="!pkg"
           v-model="sourceId"
           outlined
           emit-value
@@ -211,11 +229,11 @@ async function cancel(): Promise<void> {
 
         <fieldset class="swbi-tr__mode">
           <legend>{{ t('backups.transfer.mode') }}</legend>
-          <q-radio v-model="move" :val="false" :label="t('backups.transfer.copy')" />
+          <q-radio v-model="mode" val="copy" :label="t('backups.transfer.copy')" />
           <p class="swbi-muted swbi-tr__small">{{ t('backups.transfer.copyHint') }}</p>
           <q-radio
-            v-model="move"
-            :val="true"
+            v-model="mode"
+            val="move"
             :label="t('backups.transfer.move')"
             :disable="!can('swbi_delete') || sourceLocked"
           />
@@ -228,9 +246,14 @@ async function cancel(): Promise<void> {
                   : t('backups.transfer.moveNoPermission')
             }}
           </p>
+          <q-radio v-model="mode" val="package" :label="t('backups.transfer.package')" />
+          <p class="swbi-muted swbi-tr__small">{{ t('backups.transfer.packageHint') }}</p>
+          <p v-if="pkg && !hasLocal" class="swbi-tr__error" role="alert">
+            {{ t('backups.transfer.packageNoLocal') }}
+          </p>
         </fieldset>
 
-        <div v-if="backup.parent_id" class="swbi-tr__note" role="note">
+        <div v-if="backup.parent_id && !pkg" class="swbi-tr__note" role="note">
           <q-icon name="r_account_tree" size="20px" aria-hidden="true" />
           <span>{{ t('backups.transfer.chainNote') }}</span>
         </div>
@@ -244,9 +267,15 @@ async function cancel(): Promise<void> {
             unelevated
             no-caps
             color="primary"
-            :icon="move ? 'r_drive_file_move' : 'r_file_copy'"
-            :label="move ? t('backups.transfer.startMove') : t('backups.transfer.startCopy')"
-            :disable="targetId === null || sourceId === null"
+            :icon="move ? 'r_drive_file_move' : pkg ? 'r_folder_zip' : 'r_file_copy'"
+            :label="
+              move
+                ? t('backups.transfer.startMove')
+                : pkg
+                  ? t('backups.transfer.startPackage')
+                  : t('backups.transfer.startCopy')
+            "
+            :disable="!canStart"
             :loading="starting"
             @click="start"
           />
