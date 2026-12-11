@@ -22,6 +22,7 @@ use SWBackupIt\Core\Support\PathGuard;
 use SWBackupIt\WordPress\Runner\RestoreScriptWriter;
 use SWBackupIt\WordPress\Support\Capabilities;
 use SWBackupIt\WordPress\Support\CoreMessages;
+use SWBackupIt\WordPress\Support\PluginLogger;
 use SWBackupIt\WordPress\Support\Settings;
 
 final class StorageTargetsController extends BaseController {
@@ -270,7 +271,15 @@ final class StorageTargetsController extends BaseController {
 		} catch ( SwbiException $exception ) {
 			return $this->error( 'swbi_storage_error', $exception->getMessage(), 502 );
 		}
-		do_action( 'swbi_restore_script_written', (string) $target_id, $written['path'] );
+		try {
+			do_action( 'swbi_restore_script_written', (string) $target_id, $written['path'] );
+		} catch ( \Throwable $throwable ) {
+			// Observation point (docs/hooks.md): a failing listener never turns the written script into an error.
+			( new PluginLogger() )->warning(
+				'A listener of swbi_restore_script_written failed.',
+				array( 'exception' => $throwable::class )
+			);
+		}
 		return new \WP_REST_Response( $written, 201 );
 	}
 

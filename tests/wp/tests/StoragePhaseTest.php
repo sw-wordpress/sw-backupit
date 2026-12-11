@@ -179,6 +179,25 @@ class StoragePhaseTest extends WP_UnitTestCase {
 		$this->assertSame( array( array( (string) $target['id'], 'backupit-restore.php' ) ), $audits );
 		$this->assertSame( array(), glob( $this->staging . '/tmp/restore-script-*' ) ?: array(), 'the scratch copy is removed' );
 
+		// A failing listener is logged and ignored: the script was written.
+		add_action(
+			'swbi_restore_script_written',
+			static function (): void {
+				throw new \RuntimeException( 'listener broke' );
+			}
+		);
+		$logged = array();
+		add_action(
+			'swbi_log',
+			static function ( string $level, string $message, array $context ) use ( &$logged ): void {
+				$logged[] = array( $level, $message, $context );
+			},
+			10,
+			3
+		);
+		$this->assertSame( 201, $this->request( 'POST', $route, array( 'password' => 'correct horse battery' ) )->get_status() );
+		$this->assertContains( array( 'warning', 'A listener of swbi_restore_script_written failed.', array( 'exception' => 'RuntimeException' ) ), $logged );
+
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
 		$this->assertSame( 403, $this->request( 'POST', $route, array( 'password' => 'correct horse battery' ) )->get_status() );
 	}
