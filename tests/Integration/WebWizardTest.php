@@ -143,27 +143,79 @@ final class WebWizardTest extends TestCase
         self::assertSame(403, $noCsrf->status);
         $dashboard = $this->call('GET', [], [], $session);
         self::assertStringContainsString(substr($this->backupId, 0, 8), $dashboard->body);
-        $xss = $this->call('POST', ['a' => 'preflight'], ['csrf' => $csrf, 'backup_id' => $this->backupId, 'target' => '<script>alert(1)</script>', 'confirm_target' => 'x'], $session);
+        $xss = $this->call('POST', ['a' => 'preflight'], ['csrf' => $csrf, 'backup_id' => $this->backupId, 'target' => '<script>alert(1)</script>'], $session);
         self::assertSame(400, $xss->status);
         self::assertStringNotContainsString('<script>alert', $xss->body);
         $traversal = $this->call('GET', ['a' => 'backup', 'id' => '../../etc'], [], $session);
         self::assertSame(400, $traversal->status);
     }
 
-    public function testTargetMustBeConfirmedAndFullRestoreFlowLocksTheApplication(): void
+    public function testTargetIsCheckedLiveWithoutASecondEntry(): void
+    {
+        $this->setUpWizard();
+        [$session, $csrf] = $this->login();
+        $check = fn (string $target, string $files = '1'): array => (array) json_decode($this->call('POST', ['a' => 'check_target'], ['target' => $target, 'restore_files' => $files], $session, $csrf)->body, true);
+        self::assertSame(403, $this->call('POST', ['a' => 'check_target'], ['target' => '/tmp'], $session)->status, 'the live check needs the CSRF token');
+        self::assertSame(200, $this->call('GET', ['a' => 'check_target'], [], $session)->status, 'only POST checks');
+
+        $target = $this->makeTempDir('target');
+        $ok = $check($target . '/');
+        self::assertTrue($ok['ok']);
+        self::assertSame(realpath($target), $ok['path'], 'the resolved path is returned for the migration field');
+        self::assertSame('ok', $ok['messages'][0]['level']);
+        file_put_contents($target . '/wp-config.php', '<?php');
+        self::assertSame('info', $check($target)['messages'][1]['level'], 'an existing WordPress installation is pointed out');
+
+        $cases = [
+            '' => 'absolute path', 'relative/path' => 'absolute path', $target . '/missing' => 'does not exist', '/' => 'filesystem root',
+            $this->staging => 'must not contain each other', dirname($this->staging) => 'must not contain each other',
+        ];
+        foreach ($cases as $input => $expected) {
+            $result = $check((string) $input);
+            self::assertFalse($result['ok'], (string) $input);
+            self::assertStringContainsString($expected, $result['messages'][0]['text'], (string) $input);
+        }
+        if (function_exists('posix_geteuid') && posix_geteuid() !== 0) {
+            $readonly = $this->makeTempDir('readonly');
+            chmod($readonly, 0555);
+            self::assertStringContainsString('cannot write', $check($readonly)['messages'][0]['text']);
+            $refused = $this->call('POST', ['a' => 'preflight'], ['csrf' => $csrf, 'backup_id' => $this->backupId, 'restore_files' => '1', 'target' => $readonly], $session);
+            self::assertSame(400, $refused->status, 'the preflight repeats the check');
+            // Database only: read-only application files are fine (the unchecked box sends the hidden "0").
+            $databaseOnly = $check($readonly, '0');
+            self::assertTrue($databaseOnly['ok']);
+            self::assertStringContainsString('Write access is not needed', $databaseOnly['messages'][0]['text']);
+            $accepted = $this->call('POST', ['a' => 'preflight'], ['csrf' => $csrf, 'backup_id' => $this->backupId, 'restore_files' => '0', 'target' => $readonly], $session);
+            self::assertSame(200, $accepted->status, $accepted->body);
+            chmod($readonly, 0755);
+        }
+
+        $noDb = $this->call('POST', ['a' => 'preflight'], ['csrf' => $csrf, 'backup_id' => $this->backupId, 'target' => $target, 'restore_database' => '1', 'db_name' => ' '], $session);
+        self::assertSame(400, $noDb->status);
+        self::assertStringContainsString('Enter the name of the target database.', $noDb->body);
+
+        $form = $this->call('GET', ['a' => 'backup', 'id' => $this->backupId], [], $session)->body;
+        self::assertStringContainsString('data-check', $form);
+        self::assertStringContainsString('id="target-check"', $form);
+        self::assertStringContainsString('<input type="hidden" name="restore_files" value="0"><label class="check"><input type="checkbox" name="restore_files" value="1" checked>', $form, 'an unchecked box sends "0"');
+        self::assertStringNotContainsString('confirm_target', $form);
+        self::assertStringNotContainsString('confirm_db', $form);
+    }
+
+    public function testTargetIsCheckedAgainAndFullRestoreFlowLocksTheApplication(): void
     {
         $this->setUpWizard();
         [$session, $csrf] = $this->login();
         $target = $this->makeTempDir('target');
         $base = ['csrf' => $csrf, 'backup_id' => $this->backupId, 'restore_files' => '1', 'target' => $target];
 
-        $unconfirmed = $this->call('POST', ['a' => 'preflight'], $base + ['confirm_target' => $target . '/other'], $session);
-        self::assertSame(400, $unconfirmed->status);
-        self::assertStringContainsString('Type the target path again', $unconfirmed->body);
+        $missing = $this->call('POST', ['a' => 'preflight'], ['target' => $target . '/other'] + $base, $session);
+        self::assertSame(400, $missing->status);
+        self::assertStringContainsString('does not exist', $missing->body);
         $startWithoutPreflight = $this->call('POST', ['a' => 'start'], ['csrf' => $csrf], $session);
         self::assertSame(400, $startWithoutPreflight->status, 'start requires a successful preflight');
 
-        $pre = $this->call('POST', ['a' => 'preflight'], $base + ['confirm_target' => (string) realpath($target)], $session);
+        $pre = $this->call('POST', ['a' => 'preflight'], $base, $session);
         self::assertSame(200, $pre->status, $pre->body);
         self::assertStringContainsString('passed verification', $pre->body);
         self::assertSame(303, $this->call('POST', ['a' => 'start'], ['csrf' => $csrf], $session)->status);

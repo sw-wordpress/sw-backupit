@@ -170,6 +170,10 @@ final class BackupsController extends BaseController {
 						'type'    => 'boolean',
 						'default' => false,
 					),
+					'package'   => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
 				),
 			)
 		);
@@ -243,7 +247,7 @@ final class BackupsController extends BaseController {
 		}
 		$source = $request['source_id'];
 		try {
-			$transfer = $this->services()->transfers()->start( (string) $request['id'], (int) $request['target_id'], null === $source ? null : (int) $source, $move );
+			$transfer = $this->services()->transfers()->start( (string) $request['id'], (int) $request['target_id'], null === $source ? null : (int) $source, $move, rest_sanitize_boolean( $request['package'] ) );
 		} catch ( \Throwable $throwable ) {
 			return $this->from_exception( $throwable );
 		}
@@ -407,7 +411,7 @@ final class BackupsController extends BaseController {
 		}
 		try {
 			$work = untrailingslashit( Settings::staging_dir_for_writes() ) . '/tmp/browse-' . bin2hex( random_bytes( 4 ) );
-			$set = BackupSet::open( Settings::staging_dir() . '/' . $id, $this->services()->keys(), $work );
+			$set  = BackupSet::open( Settings::staging_dir() . '/' . $id, $this->services()->keys(), $work );
 		} catch ( SwbiException $exception ) {
 			return $this->error( 'swbi_backup_unavailable', $exception->getMessage(), 404 );
 		}

@@ -21,6 +21,7 @@ import type {
   Profile,
   ProfileInput,
   RestorePrepareResult,
+  RestoreScriptResult,
   Schedule,
   ScheduleInput,
   Settings,
@@ -129,6 +130,9 @@ export function createApi(client: ApiClient) {
           backup_ids: backupIds,
           download,
         }),
+      /** The password is sent once and only its SHA-256 hash is written into the script. */
+      writeRestoreScript: (id: number, password: string) =>
+        client.post<RestoreScriptResult>(`storage-targets/${id}/restore-script`, { password }),
     },
     audit: {
       list: (q: PageQuery & { action?: string; object_type?: string; user_id?: number } = {}) =>

@@ -72,8 +72,9 @@ and documents the result. Deleting needs confirmation. A regular background chec
 
 ## Restore (standalone)
 Restore never runs inside WordPress. In the UI choose *Restore* → *Prepare*: a copy of the restore application is placed in a directory with a random
-name and protected by a one-time token (shown once, valid 1 hour). Open the shown URL (HTTPS recommended), sign in, choose the backup, confirm the
-target directory and database name by typing them again, review verification and comparison, and start. Progress is saved; reload to resume. After
+name and protected by a one-time token (shown once, valid 1 hour). Open the shown URL (HTTPS recommended), sign in, choose the backup, enter the
+target directory (checked while typing: exists, writable, permitted, separate from the backups; the migration's new path follows it) and the
+database, review verification, comparison, target and database on the check page, and start. Progress is saved; reload to resume. After
 success the wizard locks itself and removes its files. The command line works the same way and is independent of WordPress:
 
 ```bash
@@ -98,6 +99,12 @@ created above the web directory, else in the PHP temp directory, else next to th
 last case only works for another target directory. The one-time code goes to `backupit-restore-token.php` (`<?php exit`, 0600, 24 h); deleting it
 issues a new code. *Finish* removes the working directory, the code file and replaces the script with a 410 stub; the ZIPs stay. User guide:
 `pages/backups-and-restore.md`.
+
+Restore script on a storage target (`POST /storage-targets/{id}/restore-script`, `SingleFileRestoreBuilder`): the same file with
+`SWBI_SINGLE_PASSWORD_SHA256` set. The bootstrap then configures password mode (`WebSetup::initializePassword`, no token file, no expiry); the
+password is compared as typed via `hash_equals`, allows repeated sign-ins and shares the global rate limit (5 failures / 15 min). A changed hash
+reinitialises the configuration and revokes sessions and the lock. Plain SHA-256 was requested; it is only as strong as the password, hence the
+minimum length of 12 characters.
 
 ## Migration to another domain, subdirectory or server
 Restore with URL migration: `--replace='https://alte-domain.de=>https://neue-domain.de/wordpress'` (and a path pair, e.g. old and new document root),

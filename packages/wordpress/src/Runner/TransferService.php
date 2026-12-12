@@ -33,6 +33,10 @@ use SWBackupIt\WordPress\Support\Time;
  * ticks; every finished file is a checkpoint, so a killed worker continues where it stopped. Base backups of an
  * incremental/differential chain that are missing on the destination are copied first (never moved: other backups on
  * the source may need them). A move removes the source copy only after the destination copy is verified.
+ *
+ * Mode `package` writes the complete recovery package (ZIP, see RecoveryPackage) of the local copy into the root of the
+ * destination as an external copy: it is not registered as a location of the backup, so verification, retention and
+ * discovery do not manage it. The package is built in the work directory first (checkpointed), then uploaded and verified.
  */
 final class TransferService {
 
@@ -66,11 +70,12 @@ final class TransferService {
 	 * @param int      $target_id Destination storage target.
 	 * @param int|null $source_id Source location (0 = local staging), null = local copy when available, else a verified target.
 	 * @param bool     $move      Remove the source copy after the destination copy is verified.
+	 * @param bool     $package   Write the recovery package (ZIP) of the local copy as an external copy instead.
 	 * @return array<string, mixed> The queued transfer.
 	 * @throws ConfigurationException When the transfer is not possible (message is translated).
 	 * @throws SwbiException With conflict context when the backup is already being transferred.
 	 */
-	public function start( string $backup_id, int $target_id, ?int $source_id, bool $move ): array {
+	public function start( string $backup_id, int $target_id, ?int $source_id, bool $move, bool $package = false ): array {
 		$row = $this->backups->find_row( $backup_id );
 		if ( null === $row ) {
 			throw new ConfigurationException( __( 'Backup not found.', 'sw-backupit' ) );
@@ -81,6 +86,9 @@ final class TransferService {
 		$destination = $this->targets->find( $target_id );
 		if ( null === $destination ) {
 			throw new ConfigurationException( __( 'The storage target does not exist.', 'sw-backupit' ) );
+		}
+		if ( $package ) {
+			return $this->queue( $backup_id, $target_id, $move, $row );
 		}
 		if ( $this->is_verified_on( $backup_id, $target_id ) ) {
 			throw new SwbiException( __( 'The backup is already stored on this storage target.', 'sw-backupit' ), array( 'conflict' => true ) );
@@ -117,12 +125,51 @@ final class TransferService {
 		$items[] = self::item( $backup_id, $source_id, (int) $row['size_bytes'] );
 		$total  += (int) $row['size_bytes'];
 
+		return $this->enqueue( $backup_id, $source_id, $target_id, $move ? 'move' : 'copy', $items, $total );
+	}
+
+	/**
+	 * Queues a recovery package transfer: built from the local copy of the backup and every base backup of its chain.
+	 *
+	 * @param string               $backup_id Backup id.
+	 * @param int                  $target_id Destination storage target.
+	 * @param bool                 $move      Requested move (not possible for a package).
+	 * @param array<string, mixed> $row       Catalog row of the backup.
+	 * @return array<string, mixed> The queued transfer.
+	 * @throws ConfigurationException When a move was requested or a local copy is missing.
+	 */
+	private function queue( string $backup_id, int $target_id, bool $move, array $row ): array {
+		if ( $move ) {
+			throw new ConfigurationException( __( 'A recovery package can only be copied, not moved.', 'sw-backupit' ) );
+		}
+		$total = 0;
+		foreach ( array_merge( $this->chain( $row ), array( $backup_id ) ) as $id ) {
+			$chain_row = $this->backups->find_row( $id );
+			if ( null === $chain_row || ! $this->is_available( $id, self::LOCAL ) ) {
+				throw new ConfigurationException( __( 'A recovery package needs a complete local copy of the backup and its base backups. Download it from a storage target first.', 'sw-backupit' ) );
+			}
+			$total += (int) $chain_row['size_bytes'];
+		}
+		return $this->enqueue( $backup_id, self::LOCAL, $target_id, 'package', array( self::item( $backup_id, self::LOCAL, $total ) ), $total );
+	}
+
+	/**
+	 * @param string                     $backup_id Backup id.
+	 * @param int                        $source_id Source location (0 = local staging).
+	 * @param int                        $target_id Destination storage target.
+	 * @param string                     $mode      copy, move or package.
+	 * @param list<array<string, mixed>> $items     Items to copy.
+	 * @param int                        $total     Bytes of all items.
+	 * @return array<string, mixed> The queued transfer.
+	 * @throws SwbiException With conflict context when the backup is already being transferred.
+	 */
+	private function enqueue( string $backup_id, int $source_id, int $target_id, string $mode, array $items, int $total ): array {
 		$transfer = array(
 			'id'          => substr( str_replace( '-', '', Uuid::v4() ), 0, 12 ),
 			'backup_id'   => $backup_id,
 			'source_id'   => $source_id,
 			'target_id'   => $target_id,
-			'mode'        => $move ? 'move' : 'copy',
+			'mode'        => $mode,
 			'status'      => 'queued',
 			'error'       => null,
 			'items'       => $items,
@@ -272,7 +319,8 @@ final class TransferService {
 				if ( 'done' === $item['status'] ) {
 					continue;
 				}
-				if ( ! $this->copy_item( $transfer, (int) $index, $budget ) ) {
+				$finished = 'package' === $transfer['mode'] ? $this->package_item( $transfer, (int) $index, $budget ) : $this->copy_item( $transfer, (int) $index, $budget );
+				if ( ! $finished ) {
 					return true;
 				}
 				$transfer = $this->find( $id ) ?? $transfer;
@@ -394,6 +442,96 @@ final class TransferService {
 	}
 
 	/**
+	 * Builds the recovery package in the work directory over several ticks (resumed after an interruption; once built, a
+	 * retry only repeats the upload) and uploads it into the root of the destination. The package is not registered as a
+	 * location of the backup.
+	 *
+	 * @param array<string, mixed> $transfer Transfer.
+	 * @param int                  $index    Item (the backup itself).
+	 * @param ResourceBudget       $budget   Time budget of this tick.
+	 * @return bool Whether the item is finished (false: budget exhausted while building).
+	 * @throws ConfigurationException When the storage target was deleted.
+	 * @throws SwbiException When the package cannot be written or fails verification.
+	 * @throws TransferCancelled When the user cancelled meanwhile.
+	 */
+	private function package_item( array $transfer, int $index, ResourceBudget $budget ): bool {
+		$id        = (string) $transfer['id'];
+		$item      = $transfer['items'][ $index ];
+		$backup_id = (string) $item['backup_id'];
+		$target    = $this->targets->find( (int) $transfer['target_id'] ) ?? throw new ConfigurationException( 'The storage target does not exist.' );
+		$name      = RecoveryPackage::file_name( $backup_id );
+		$work      = $this->work_directory( $id );
+		$file      = $work . '/' . $name;
+		$state     = (array) $item['state'];
+		Settings::staging_dir_for_writes();
+		if ( ! empty( $state['built'] ) && ( ! is_file( $file ) || filesize( $file ) !== (int) ( $state['size'] ?? -1 ) ) ) {
+			$state = array(); // The built package is gone: build it again.
+		}
+		if ( empty( $state['built'] ) ) {
+			if ( empty( $state['building'] ) ) {
+				AtomicFile::removeTree( $work );
+				AtomicFile::ensureDirectory( $work );
+				$state = array( 'building' => true );
+				$this->save_item_state( $id, $index, $state );
+			}
+			if ( ! ( new RecoveryPackage() )->build( $file . '.part', $work . '/package', $backup_id, $budget ) ) {
+				$this->save_item_state( $id, $index, $state ); // Stops here when the user cancelled meanwhile.
+				return false;
+			}
+			if ( ! rename( $file . '.part', $file ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+				throw new SwbiException( __( 'The recovery package cannot be written.', 'sw-backupit' ) );
+			}
+			AtomicFile::removeTree( $work . '/package' );
+			$state = array(
+				'built'  => true,
+				'size'   => (int) filesize( $file ),
+				'sha256' => (string) hash_file( 'sha256', $file ),
+			);
+			$this->save_item_state( $id, $index, $state );
+		}
+		$storage = ( new StorageFactory() )->create( $target );
+		// Resume state next to the package: an S3 retry continues the multipart upload instead of starting from zero.
+		$sent = $storage->upload( $file, $name, null, $work . '/' . $name . '.upload.state' );
+		if ( ! hash_equals( (string) $state['sha256'], $sent ) || ! $storage->verify( $name, (int) $state['size'], (string) $state['sha256'] ) ) {
+			throw new SwbiException( __( 'The recovery package failed verification on the storage target.', 'sw-backupit' ) );
+		}
+		$current = $this->find( $id );
+		if ( null === $current || 'cancelled' === $current['status'] ) {
+			// Cancelled during the upload: keep the cancellation (the package already on the target is an external copy).
+			AtomicFile::removeTree( $work );
+			throw new TransferCancelled();
+		}
+		$current['items'][ $index ]['status'] = 'done';
+		$current['items'][ $index ]['state']  = array();
+		$this->update( $id, array( 'items' => $current['items'] ) );
+		AtomicFile::removeTree( $work );
+		return true;
+	}
+
+	/**
+	 * Stores the resume state of an item; stops the worker when the user cancelled meanwhile.
+	 *
+	 * @param string               $id    Transfer id.
+	 * @param int                  $index Item.
+	 * @param array<string, mixed> $state Resume state.
+	 * @throws TransferCancelled When the transfer was cancelled.
+	 */
+	private function save_item_state( string $id, int $index, array $state ): void {
+		$current = $this->find( $id );
+		if ( null === $current || 'cancelled' === $current['status'] ) {
+			throw new TransferCancelled();
+		}
+		$current['items'][ $index ]['state'] = $state;
+		$this->update(
+			$id,
+			array(
+				'items'    => $current['items'],
+				'attempts' => 0,
+			)
+		);
+	}
+
+	/**
 	 * Removes the source copy of a moved backup (the destination copy is verified at this point).
 	 *
 	 * @param string $backup_id Backup id.
@@ -424,7 +562,8 @@ final class TransferService {
 				continue;
 			}
 			$target = $this->targets->find( (int) $transfer['target_id'] );
-			foreach ( $transfer['items'] as $item ) {
+			// A package is uploaded atomically under its own name: there is no incomplete backup directory to remove.
+			foreach ( 'package' === $transfer['mode'] ? array() : $transfer['items'] as $item ) {
 				if ( 'done' !== $item['status'] && array() !== (array) $item['state'] && null !== $target ) {
 					try {
 						( new StorageFactory() )->create( $target )->deleteDirectory( (string) $item['backup_id'] );

@@ -1135,7 +1135,16 @@ export function handle(req: MockRequest): MockResponse {
       const targetId = Number(body.target_id);
       const target = targets.find((x) => x.id === targetId);
       if (!target) return wpError(400, 'swbi_error', 'The storage target does not exist.');
-      if (b.locations.some((l) => l.target_id === targetId && l.status === 'verified'))
+      if (body.package === true && body.move === true)
+        return wpError(
+          400,
+          'swbi_invalid_param',
+          'A recovery package can only be copied, not moved.',
+        );
+      if (
+        body.package !== true &&
+        b.locations.some((l) => l.target_id === targetId && l.status === 'verified')
+      )
         return wpError(
           409,
           'swbi_conflict',
@@ -1148,7 +1157,7 @@ export function handle(req: MockRequest): MockResponse {
       const tr: Transfer = {
         id: uuid().replace(/-/g, '').slice(0, 12),
         backup_id: b.id,
-        mode: body.move ? 'move' : 'copy',
+        mode: body.package === true ? 'package' : body.move ? 'move' : 'copy',
         status: 'running',
         error: null,
         source_id: sourceId,
@@ -1265,7 +1274,7 @@ export function handle(req: MockRequest): MockResponse {
       return { status: 201, body: t };
     }
   }
-  if ((m = path.match(/^storage-targets\/(\d+)(?:\/(test|discover|import))?$/))) {
+  if ((m = path.match(/^storage-targets\/(\d+)(?:\/(test|discover|import|restore-script))?$/))) {
     const id = Number(m[1]);
     const t = targets.find((x) => x.id === id);
     if (!t) return wpError(404, 'swbi_not_found', 'Storage target not found.');
@@ -1295,6 +1304,16 @@ export function handle(req: MockRequest): MockResponse {
         targets = targets.filter((x) => x.id !== id);
         return { status: 200, body: { deleted: true } };
       }
+    }
+    if (action === 'restore-script' && method === 'POST') {
+      if (typeof body.password !== 'string' || [...body.password].length < 12) {
+        const msg = 'The restore password must have at least 12 characters.';
+        return wpError(400, 'swbi_invalid_param', msg, { password: msg });
+      }
+      return {
+        status: 201,
+        body: { path: 'backupit-restore.php', size_bytes: 412_345, sha256: 'ab'.repeat(32) },
+      };
     }
     if (action === 'test' && method === 'POST') {
       t.last_checked_at = iso(Date.now());

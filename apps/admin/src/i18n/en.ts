@@ -550,9 +550,17 @@ const en: Schema = {
       cancel: 'Cancel transfer',
       progress: 'Transfer progress',
       withBases: 'including {n} base backup | including {n} base backups',
+      package: 'Recovery package (ZIP)',
+      packageHint:
+        'Writes sw-backupit-recovery-….zip with all base backups into the root of the storage target, for example for the restore script. It is an external copy: not listed as a location of the backup, not verified again and not removed by retention.',
+      packageNoLocal:
+        'A recovery package is built from the local copy of the backup. Download the backup from a storage target first.',
+      startPackage: 'Write recovery package',
+      packageWritten: 'Recovery package written.',
       summary: {
         copy: 'Copy from {source} to {target}',
         move: 'Move from {source} to {target}',
+        package: 'Recovery package from {source} to {target}',
       },
       listTitle: 'Transfers',
     },
@@ -860,6 +868,22 @@ const en: Schema = {
     deleteConsequence1: 'Profiles using this target will no longer store there.',
     deleteConsequence2: 'Backups already stored remain in place but are no longer managed.',
     deleted: 'Storage target deleted.',
+    restoreScript: {
+      open: 'Restore script',
+      title: 'Write restore script',
+      intro:
+        'Writes the single-file restore backupit-restore.php to the root of this storage target. Copy it together with the recovery packages into the web directory of the new server and open it in the browser.',
+      warning:
+        'The password protects the restore script. It is stored in the file only as a SHA-256 hash and cannot be shown again. If the storage target is reachable over the web, the script can be opened there immediately.',
+      password: 'Password',
+      passwordHint: 'At least {n} characters.',
+      confirm: 'Repeat password',
+      tooShort: 'The password needs at least {n} characters.',
+      mismatch: 'The passwords do not match.',
+      write: 'Write to storage target',
+      written: 'Restore script written.',
+      next: 'Sign in to the restore script with this password. An existing backupit-restore.php was replaced.',
+    },
     discover: {
       download: 'Download data into the local staging area',
       downloadHint: 'Without this option the backup is only registered in the catalogue.',

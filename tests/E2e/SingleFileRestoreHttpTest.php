@@ -105,6 +105,36 @@ final class SingleFileRestoreHttpTest extends TestCase
         return $match[1];
     }
 
+    public function testScriptWrittenWithAPasswordSignsInWithThePasswordOnly(): void
+    {
+        $docroot = $this->makeTempDir('above') . '/public_html';
+        mkdir($docroot);
+        $root = dirname(__DIR__, 2);
+        $app = $this->makeTempDir('app') . '/app';
+        exec('bash ' . escapeshellarg($root . '/bin/build-restore.sh') . ' ' . escapeshellarg($app) . ' 2>&1', $out, $code);
+        self::assertSame(0, $code, implode("\n", $out));
+        $builder = new \SWBackupIt\Core\Archive\SingleFileRestoreBuilder($root . '/packages/restore/single/backupit-restore.php');
+        $builder->build($app, $docroot . '/backupit-restore.php', '1.0', \SWBackupIt\Core\Archive\SingleFileRestoreBuilder::hashPassword('correct horse battery'));
+        $this->serve($docroot);
+
+        $login = $this->http('');
+        self::assertSame(200, $login['status'], $login['body']);
+        self::assertStringContainsString('name="password"', $login['body']);
+        self::assertFileDoesNotExist($docroot . '/backupit-restore-token.php');
+        self::assertSame(401, $this->http('?a=login', ['password' => 'wrong password!'])['status']);
+        self::assertSame(303, $this->http('?a=login', ['password' => 'correct horse battery'])['status']);
+        self::assertStringContainsString('data-csrf="', $this->http('')['body']);
+
+        // Written again with a new password: the old one no longer signs in, open sessions end.
+        $builder->build($app, $docroot . '/backupit-restore.php', '1.0', \SWBackupIt\Core\Archive\SingleFileRestoreBuilder::hashPassword('a brand new password'));
+        self::assertStringContainsString('name="password"', $this->http('')['body']);
+        self::assertSame(401, $this->http('?a=login', ['password' => 'correct horse battery'])['status']);
+        self::assertSame(303, $this->http('?a=login', ['password' => 'a brand new password'])['status']);
+        foreach (glob(dirname($docroot) . '/.backupit-restore-*', GLOB_ONLYDIR) ?: [] as $data) {
+            \SWBackupIt\Core\Support\AtomicFile::removeTree($data);
+        }
+    }
+
     public function testDamagedUploadIsReportedInsteadOfAFatalError(): void
     {
         $docroot = $this->makeTempDir('broken');
@@ -167,9 +197,9 @@ final class SingleFileRestoreHttpTest extends TestCase
 
         $newUrl = 'https://new.example.org/blog';
         $preflight = $this->http('?a=preflight', [
-            'csrf' => $csrf, 'backup_id' => $job->backupId, 'restore_files' => '1', 'target' => (string) realpath($docroot), 'confirm_target' => (string) realpath($docroot),
+            'csrf' => $csrf, 'backup_id' => $job->backupId, 'restore_files' => '1', 'target' => (string) realpath($docroot),
             'overwrite' => 'if_different', 'restore_database' => '1', 'db_host' => $newDb->host, 'db_port' => (string) $newDb->port, 'db_name' => $newDb->name,
-            'confirm_db' => $newDb->name, 'db_user' => $newDb->user, 'db_password' => $newDb->password, 'old_url' => 'https://old.example.com', 'new_url' => $newUrl,
+            'db_user' => $newDb->user, 'db_password' => $newDb->password, 'old_url' => 'https://old.example.com', 'new_url' => $newUrl,
             'old_path' => $site, 'new_path' => (string) realpath($docroot),
         ]);
         self::assertSame(200, $preflight['status'], $preflight['body']);

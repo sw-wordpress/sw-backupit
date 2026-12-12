@@ -157,3 +157,30 @@ See `docs/implementation-plan.md` and `docs/architecture.md`: NDJSON index (no p
   messages without host/path/secrets. Password bound to host, port, user, encryption and certificate check.
 - Tests: FtpStorageTest (throw-away pyftpdlib servers: plain, TLS with self-signed certificate, without MLSD/SIZE), FtpListingTest, factory validation,
   WordPress credential binding, admin sheet defaults.
+
+## 2026-12-11 – Restore script on a storage target
+- `SingleFileRestoreBuilder` (core) builds `backupit-restore.php` streamed and atomically; `bin/build-restore-single.php` uses it. An optional
+  SHA-256 password hash switches the bootstrap to password sign-in (`WebSetup::initializePassword`, `Auth` password mode, login form).
+- `POST /storage-targets/{id}/restore-script` (`RestoreScriptWriter`: install app, build, upload, verify, remove scratch copy), audit action
+  `restore_script_written`, admin sheet **Restore script** with password confirmation.
+- Tests: SingleFileRestorePasswordTest (6), SingleFileRestoreHttpTest (password sign-in over `php -S`), StoragePhaseTest (REST), sheets.test.ts.
+- Transfer mode `package` (REST `package`, WP-CLI `--package`, dialog option): recovery package of the local chain built in the work
+  directory (checkpointed), uploaded as `sw-backupit-recovery-<id>.zip` and verified; not registered as a location, cancel never touches a
+  managed copy. Tests: TransferTest (2), backup-dialogs.test.ts (2).
+
+## 2026-12-11 – Restore wizard: single entry with live target check
+- Settings form without `confirm_target`/`confirm_db`; `WebApp::targetCheck()` (absolute, exists, not `/`, allowed roots, not overlapping the
+  backups, writable, WordPress hint) serves `POST ?a=check_target` (CSRF) and the preflight. `restore.js` checks after 350 ms and lets the
+  migration's new path follow the target until it is edited by hand. The CLI keeps `--confirm-target`/`--confirm-database`.
+- Tests: WebWizardTest (live check), restore-script.test.ts (jsdom, real restore.js), adjusted wizard/single-file/E2E flows.
+
+## 2026-12-11 – Recovery package: resumable build (PR #80 review)
+- `ResumableZipWriter` (core): ZIP64 file written entry by entry within the worker budget; CRC/sizes patched into the local header,
+  central directory in a side file, checkpoint (next entry, lengths) only after fsync; resume truncates to the checkpoint; a file whose
+  size changed between ticks is rejected. `RecoveryPackageWriter::writeFile()`/`RecoveryPackage::build()` use it for `package`
+  transfers (restore app of a dev checkout kept in the work dir); download/CLI still stream via ZipStream. S3 multipart state persisted.
+  A cancel during the upload stays cancelled (no completion, work dir removed).
+- Tests: ResumableZipWriterTest (4, incl. crash garbage, `unzip -t`), TransferTest (multi-tick build, resume, cancel, cancel during upload).
+- Restore wizard: write access to the target only when files are restored (`targetCheck(..., $restoreFiles)`, live check sends the
+  checkbox state); the form sends a hidden `restore_files=0`, so unchecking **Restore files** works (it was ignored before).
+  Tests: WebWizardTest (read-only target, database only), restore-script.test.ts (checkbox re-check).
