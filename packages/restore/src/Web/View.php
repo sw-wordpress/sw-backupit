@@ -203,7 +203,8 @@ final class View
             $html .= '<fieldset><legend>' . self::e(self::t('Encryption')) . '</legend>' . $field(self::t('Passphrase or key (base64:…)'), '<input type="password" name="key" autocomplete="off" required>') . '</fieldset>';
         }
         if ($hasFiles) {
-            $html .= '<fieldset><legend>' . self::e(self::t('Files')) . '</legend><label class="check"><input type="checkbox" name="restore_files" value="1" checked> ' . self::e(self::t('Restore files')) . '</label>'
+            $html .= '<fieldset><legend>' . self::e(self::t('Files')) . '</legend><input type="hidden" name="restore_files" value="0">'
+                . '<label class="check"><input type="checkbox" name="restore_files" value="1" checked> ' . self::e(self::t('Restore files')) . '</label>'
                 . $field(self::t('Target directory (absolute path of the WordPress installation)'), '<input name="target" value="' . self::e($suggestedTarget) . '" required data-check'
                     . ' aria-describedby="target-check" data-t-checking="' . self::e(self::t('Checking …')) . '">')
                 . '<p id="target-check" class="target-check muted" aria-live="polite"></p>'

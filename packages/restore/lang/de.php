@@ -270,6 +270,7 @@ return array (
   'The directory cannot be created.' => 'Das Verzeichnis kann nicht angelegt werden.',
   'The directory contains a WordPress installation; existing files are handled as selected below.' => 'Das Verzeichnis enthält eine WordPress-Installation; vorhandene Dateien werden wie unten gewählt behandelt.',
   'The directory exists and is writable.' => 'Das Verzeichnis existiert und ist beschreibbar.',
+  'The directory exists. Write access is not needed because files are not restored.' => 'Das Verzeichnis existiert. Schreibzugriff ist nicht nötig, weil keine Dateien wiederhergestellt werden.',
   'The encrypted file failed the decryption round trip.' => 'Die verschlüsselte Datei hat den Entschlüsselungs-Rundlauftest nicht bestanden.',
   'The encrypted file is corrupt (invalid chunk length).' => 'Die verschlüsselte Datei ist beschädigt (ungültige Chunk-Länge).',
   'The encrypted file is truncated.' => 'Die verschlüsselte Datei ist abgeschnitten.',

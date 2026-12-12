@@ -270,6 +270,7 @@ return array (
   'The directory cannot be created.' => 'Nie można utworzyć katalogu.',
   'The directory contains a WordPress installation; existing files are handled as selected below.' => 'Katalog zawiera instalację WordPress; istniejące pliki zostaną potraktowane zgodnie z wyborem poniżej.',
   'The directory exists and is writable.' => 'Katalog istnieje i jest zapisywalny.',
+  'The directory exists. Write access is not needed because files are not restored.' => 'Katalog istnieje. Prawo zapisu nie jest potrzebne, ponieważ pliki nie są przywracane.',
   'The encrypted file failed the decryption round trip.' => 'Zaszyfrowany plik nie przeszedł próby odszyfrowania.',
   'The encrypted file is corrupt (invalid chunk length).' => 'Zaszyfrowany plik jest uszkodzony (nieprawidłowa długość fragmentu).',
   'The encrypted file is truncated.' => 'Zaszyfrowany plik jest obcięty.',

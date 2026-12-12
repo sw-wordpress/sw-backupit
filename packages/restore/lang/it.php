@@ -270,6 +270,7 @@ return array (
   'The directory cannot be created.' => 'Impossibile creare la directory.',
   'The directory contains a WordPress installation; existing files are handled as selected below.' => 'La directory contiene un\'installazione WordPress; i file esistenti vengono gestiti come scelto qui sotto.',
   'The directory exists and is writable.' => 'La directory esiste ed è scrivibile.',
+  'The directory exists. Write access is not needed because files are not restored.' => 'La directory esiste. L’accesso in scrittura non è necessario perché i file non vengono ripristinati.',
   'The encrypted file failed the decryption round trip.' => 'Il file crittografato non ha superato il controllo di decrittografia.',
   'The encrypted file is corrupt (invalid chunk length).' => 'Il file crittografato è danneggiato (lunghezza del blocco non valida).',
   'The encrypted file is truncated.' => 'Il file crittografato è troncato.',

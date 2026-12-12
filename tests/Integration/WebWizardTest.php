@@ -154,7 +154,7 @@ final class WebWizardTest extends TestCase
     {
         $this->setUpWizard();
         [$session, $csrf] = $this->login();
-        $check = fn (string $target): array => (array) json_decode($this->call('POST', ['a' => 'check_target'], ['target' => $target], $session, $csrf)->body, true);
+        $check = fn (string $target, string $files = '1'): array => (array) json_decode($this->call('POST', ['a' => 'check_target'], ['target' => $target, 'restore_files' => $files], $session, $csrf)->body, true);
         self::assertSame(403, $this->call('POST', ['a' => 'check_target'], ['target' => '/tmp'], $session)->status, 'the live check needs the CSRF token');
         self::assertSame(200, $this->call('GET', ['a' => 'check_target'], [], $session)->status, 'only POST checks');
 
@@ -181,6 +181,12 @@ final class WebWizardTest extends TestCase
             self::assertStringContainsString('cannot write', $check($readonly)['messages'][0]['text']);
             $refused = $this->call('POST', ['a' => 'preflight'], ['csrf' => $csrf, 'backup_id' => $this->backupId, 'restore_files' => '1', 'target' => $readonly], $session);
             self::assertSame(400, $refused->status, 'the preflight repeats the check');
+            // Database only: read-only application files are fine (the unchecked box sends the hidden "0").
+            $databaseOnly = $check($readonly, '0');
+            self::assertTrue($databaseOnly['ok']);
+            self::assertStringContainsString('Write access is not needed', $databaseOnly['messages'][0]['text']);
+            $accepted = $this->call('POST', ['a' => 'preflight'], ['csrf' => $csrf, 'backup_id' => $this->backupId, 'restore_files' => '0', 'target' => $readonly], $session);
+            self::assertSame(200, $accepted->status, $accepted->body);
             chmod($readonly, 0755);
         }
 
@@ -191,6 +197,7 @@ final class WebWizardTest extends TestCase
         $form = $this->call('GET', ['a' => 'backup', 'id' => $this->backupId], [], $session)->body;
         self::assertStringContainsString('data-check', $form);
         self::assertStringContainsString('id="target-check"', $form);
+        self::assertStringContainsString('<input type="hidden" name="restore_files" value="0"><label class="check"><input type="checkbox" name="restore_files" value="1" checked>', $form, 'an unchecked box sends "0"');
         self::assertStringNotContainsString('confirm_target', $form);
         self::assertStringNotContainsString('confirm_db', $form);
     }

@@ -188,7 +188,7 @@ msgid "The backups are extracted into a protected working directory. Nothing of 
 msgstr ""
 
 #: packages/restore/src/Web/View.php:116 packages/restore/src/Web/View.php:142
-#: packages/restore/src/Web/View.php:250
+#: packages/restore/src/Web/View.php:251
 msgid "Back"
 msgstr ""
 
@@ -237,7 +237,7 @@ msgstr ""
 msgid "Enter the password that was set when this restore script was written to the storage target."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:152 packages/restore/src/Web/View.php:220
+#: packages/restore/src/Web/View.php:152 packages/restore/src/Web/View.php:221
 msgid "Password"
 msgstr ""
 
@@ -278,203 +278,203 @@ msgstr ""
 msgid "Passphrase or key (base64:…)"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:206
+#: packages/restore/src/Web/View.php:207
 msgid "Restore files"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:207
+#: packages/restore/src/Web/View.php:208
 msgid "Target directory (absolute path of the WordPress installation)"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:208
+#: packages/restore/src/Web/View.php:209
 msgid "Checking …"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:210
+#: packages/restore/src/Web/View.php:211
 msgid "Always overwrite"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:210
+#: packages/restore/src/Web/View.php:211
 msgid "Existing files"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:210
+#: packages/restore/src/Web/View.php:211
 msgid "Never overwrite"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:210
+#: packages/restore/src/Web/View.php:211
 msgid "Overwrite only if different"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:211
+#: packages/restore/src/Web/View.php:212
 msgid "Only these paths (optional, one per line)"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:216 packages/restore/src/Web/View.php:252
+#: packages/restore/src/Web/View.php:217 packages/restore/src/Web/View.php:253
 msgid "Database"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:216
+#: packages/restore/src/Web/View.php:217
 msgid "Restore the database (existing tables with the same names are dropped)"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:217
+#: packages/restore/src/Web/View.php:218
 msgid "Enter the database of the new installation. The restored wp-config.php receives these settings."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:218
+#: packages/restore/src/Web/View.php:219
 msgid "Host"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:218
+#: packages/restore/src/Web/View.php:219
 msgid "Port"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:219
+#: packages/restore/src/Web/View.php:220
 msgid "Database name"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:220
+#: packages/restore/src/Web/View.php:221
 msgid "User"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:221
+#: packages/restore/src/Web/View.php:222
 msgid "For a new domain or directory, every occurrence of the old URL and path is replaced, also inside serialized data. Leave the new values empty to keep them."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:221
+#: packages/restore/src/Web/View.php:222
 msgid "Migration (optional)"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:221
+#: packages/restore/src/Web/View.php:222
 msgid "New URL"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:221
+#: packages/restore/src/Web/View.php:222
 msgid "Old URL"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:222
+#: packages/restore/src/Web/View.php:223
 msgid "New path"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:222
+#: packages/restore/src/Web/View.php:223
 msgid "Old path"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:223
+#: packages/restore/src/Web/View.php:224
 msgid "New table prefix"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:226
+#: packages/restore/src/Web/View.php:227
 msgid "Check backup & compare"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:226
+#: packages/restore/src/Web/View.php:227
 msgid "Restore settings"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:242
+#: packages/restore/src/Web/View.php:243
 msgid "Back to the settings"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:242
+#: packages/restore/src/Web/View.php:243
 msgid "Environment check failed"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:242
+#: packages/restore/src/Web/View.php:243
 msgid "The target is not ready for the restore. Nothing was changed. Fix the marked points and check again."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:250
+#: packages/restore/src/Web/View.php:251
 msgid "Backup check failed"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:250
+#: packages/restore/src/Web/View.php:251
 msgid "The backup did not pass verification. Nothing was changed."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:252
+#: packages/restore/src/Web/View.php:253
 msgid "Target"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:252
+#: packages/restore/src/Web/View.php:253
 msgid "The backup passed verification."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:253
+#: packages/restore/src/Web/View.php:254
 msgid "not restored"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:257
+#: packages/restore/src/Web/View.php:258
 msgid "Comparison with the target directory"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:257
+#: packages/restore/src/Web/View.php:258
 msgid "Modified locally"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:257
+#: packages/restore/src/Web/View.php:258
 msgid "Only in backup"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:258
+#: packages/restore/src/Web/View.php:259
 msgid "Identical"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:258
+#: packages/restore/src/Web/View.php:259
 msgid "Not comparable"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:258
+#: packages/restore/src/Web/View.php:259
 msgid "Only local"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:265
+#: packages/restore/src/Web/View.php:266
 msgid "Migration"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:267
+#: packages/restore/src/Web/View.php:268
 msgid "Cancel"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:267
+#: packages/restore/src/Web/View.php:268
 msgid "Start restore"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:269
+#: packages/restore/src/Web/View.php:270
 msgid "Ready to restore"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:277
+#: packages/restore/src/Web/View.php:278
 msgid "Starting…"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:278
+#: packages/restore/src/Web/View.php:279
 msgid "Lock and remove the restore application"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:280
+#: packages/restore/src/Web/View.php:281
 msgid "Phase"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:280
+#: packages/restore/src/Web/View.php:281
 msgid "Restoring…"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:280
+#: packages/restore/src/Web/View.php:281
 msgid "files restored"
 msgstr ""
 
-#: packages/restore/src/Web/View.php:281
+#: packages/restore/src/Web/View.php:282
 msgid "The restore FAILED. It can be resumed: reload this page to continue."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:281
+#: packages/restore/src/Web/View.php:282
 msgid "The restore completed successfully."
 msgstr ""
 
-#: packages/restore/src/Web/View.php:282
+#: packages/restore/src/Web/View.php:283
 msgid "Connection lost. Reload this page to resume the restore."
 msgstr ""
 
@@ -503,61 +503,65 @@ msgstr ""
 msgid "You were signed out."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:222
+#: packages/restore/src/Web/WebApp.php:230
 msgid "Enter the absolute path of the target directory (starting with /)."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:226
+#: packages/restore/src/Web/WebApp.php:234
 msgid "The target directory does not exist."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:229
+#: packages/restore/src/Web/WebApp.php:237
 #: packages/wordpress/src/Support/CoreMessages.php:158
 msgid "Refusing to restore into the filesystem root."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:239
+#: packages/restore/src/Web/WebApp.php:247
 msgid "The target is outside the permitted restore locations."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:244
+#: packages/restore/src/Web/WebApp.php:252
 #: packages/wordpress/src/Support/CoreMessages.php:225
 msgid "The restore target and the backup directory must not contain each other."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:247
+#: packages/restore/src/Web/WebApp.php:256
 msgid "PHP cannot write to the target directory."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:249
+#: packages/restore/src/Web/WebApp.php:258
+msgid "The directory exists. Write access is not needed because files are not restored."
+msgstr ""
+
+#: packages/restore/src/Web/WebApp.php:260
 msgid "The directory exists and is writable."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:251
+#: packages/restore/src/Web/WebApp.php:263
 msgid "The directory contains a WordPress installation; existing files are handled as selected below."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:281
+#: packages/restore/src/Web/WebApp.php:293
 msgid "No restore is running."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:329
+#: packages/restore/src/Web/WebApp.php:341
 msgid "Delete the recovery packages (ZIP) from the web directory now: they contain the complete website including the database."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:331
+#: packages/restore/src/Web/WebApp.php:343
 msgid "Restore finished"
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:332
+#: packages/restore/src/Web/WebApp.php:344
 msgid "The restore completed. The restore application is now locked and its files were removed."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:333
+#: packages/restore/src/Web/WebApp.php:345
 msgid "The restore completed. The restore application is now locked. Please delete the restore directory from your server manually."
 msgstr ""
 
-#: packages/restore/src/Web/WebApp.php:448
+#: packages/restore/src/Web/WebApp.php:460
 msgid "No archive is being extracted."
 msgstr ""
 
@@ -585,7 +589,7 @@ msgid "Open source by Stefan Warnat – free to use, free to change, better toge
 msgstr ""
 
 #: packages/wordpress/src/Repository/BackupRepository.php:239
-#: packages/wordpress/src/Runner/TransferService.php:653
+#: packages/wordpress/src/Runner/TransferService.php:659
 msgid "Local staging"
 msgstr ""
 
@@ -826,16 +830,16 @@ msgstr ""
 msgid "The schedule is invalid."
 msgstr ""
 
-#: packages/wordpress/src/Rest/StorageTargetsController.php:105
-#: packages/wordpress/src/Rest/StorageTargetsController.php:140
-#: packages/wordpress/src/Rest/StorageTargetsController.php:147
-#: packages/wordpress/src/Rest/StorageTargetsController.php:176
-#: packages/wordpress/src/Rest/StorageTargetsController.php:216
-#: packages/wordpress/src/Rest/StorageTargetsController.php:257
+#: packages/wordpress/src/Rest/StorageTargetsController.php:106
+#: packages/wordpress/src/Rest/StorageTargetsController.php:141
+#: packages/wordpress/src/Rest/StorageTargetsController.php:148
+#: packages/wordpress/src/Rest/StorageTargetsController.php:177
+#: packages/wordpress/src/Rest/StorageTargetsController.php:217
+#: packages/wordpress/src/Rest/StorageTargetsController.php:258
 msgid "Storage target not found."
 msgstr ""
 
-#: packages/wordpress/src/Rest/StorageTargetsController.php:131
+#: packages/wordpress/src/Rest/StorageTargetsController.php:132
 msgid "The storage target is used by a profile."
 msgstr ""
 
@@ -946,7 +950,7 @@ msgid "The update was stopped because the backup before the update failed."
 msgstr ""
 
 #: packages/wordpress/src/Runner/RecoveryPackage.php:86
-#: packages/wordpress/src/Runner/TransferService.php:481
+#: packages/wordpress/src/Runner/TransferService.php:482
 #: packages/wordpress/src/Support/CoreMessages.php:218
 msgid "The recovery package cannot be written."
 msgstr ""
@@ -1066,11 +1070,11 @@ msgstr ""
 msgid "The backup is already being copied or moved."
 msgstr ""
 
-#: packages/wordpress/src/Runner/TransferService.php:495
+#: packages/wordpress/src/Runner/TransferService.php:496
 msgid "The recovery package failed verification on the storage target."
 msgstr ""
 
-#: packages/wordpress/src/Runner/TransferService.php:544
+#: packages/wordpress/src/Runner/TransferService.php:550
 msgid "The backup was copied, but it cannot be removed from the source (immutable storage target or retention lock)."
 msgstr ""
 

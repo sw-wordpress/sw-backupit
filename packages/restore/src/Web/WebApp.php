@@ -78,7 +78,7 @@ final class WebApp
                 $action === 'extracting' => new WebResponse(200, View::extracting($session)),
                 $action === 'extract_tick' && $request->method === 'POST' => $this->extractTick($sessionId, $session),
                 $action === 'backup' => $this->backupPage($request, $session),
-                $action === 'check_target' && $request->method === 'POST' => WebResponse::json($this->targetCheck($request->post('target'))),
+                $action === 'check_target' && $request->method === 'POST' => WebResponse::json($this->targetCheck($request->post('target'), $request->post('restore_files', '1') === '1')),
                 $action === 'preflight' && $request->method === 'POST' => $this->preflight($request, $sessionId, $session),
                 $action === 'start' && $request->method === 'POST' => $this->start($sessionId, $session),
                 $action === 'run' => new WebResponse(200, View::run($session)),
@@ -165,7 +165,8 @@ final class WebApp
     private function plan(WebRequest $request, string $backupId): array
     {
         // The target is entered once; the live check and the preflight page (which names it before the start) confirm it.
-        $check = $this->targetCheck($request->post('target'));
+        $restoreFiles = $request->post('restore_files', '1') === '1';
+        $check = $this->targetCheck($request->post('target'), $restoreFiles);
         if (!$check['ok']) {
             throw new \SWBackupIt\Core\Exception\ConfigurationException($check['messages'][0]['text']);
         }
@@ -202,7 +203,7 @@ final class WebApp
         $prefix = trim($request->post('new_prefix'));
 
         return [
-            'backup_id' => $backupId, 'target' => $real, 'restore_files' => $request->post('restore_files', '1') === '1', 'restore_database' => $restoreDb, 'db' => $db,
+            'backup_id' => $backupId, 'target' => $real, 'restore_files' => $restoreFiles, 'restore_database' => $restoreDb, 'db' => $db,
             'overwrite' => $overwrite->value, 'replacements' => $replacements, 'new_prefix' => $prefix, 'key' => $request->post('key'),
             'path' => array_values(array_filter(array_map('trim', explode("\n", $request->post('paths'))), static fn (string $p): bool => $p !== '')),
         ];
@@ -214,7 +215,14 @@ final class WebApp
      *
      * @return array{ok: bool, path: string, messages: list<array{level: string, text: string}>}
      */
-    private function targetCheck(string $input): array
+    /**
+     * Checks the target directory (live while typing and again for the plan).
+     *
+     * @param bool $restoreFiles Write access is only needed when files are restored (a database-only restore works on
+     *                           read-only application files, like EnvironmentCheck and RestoreEngine expect).
+     * @return array{ok: bool, path: string, messages: list<array{level: string, text: string}>}
+     */
+    private function targetCheck(string $input, bool $restoreFiles = true): array
     {
         $input = trim($input);
         $fail = static fn (string $text, string $path = ''): array => ['ok' => false, 'path' => $path, 'messages' => [['level' => 'error', 'text' => $text]]];
@@ -244,9 +252,13 @@ final class WebApp
             return $fail(View::t('The restore target and the backup directory must not contain each other.'), $real);
         }
         if (!is_writable($real)) {
-            return $fail(View::t('PHP cannot write to the target directory.'), $real);
+            if ($restoreFiles) {
+                return $fail(View::t('PHP cannot write to the target directory.'), $real);
+            }
+            $messages = [['level' => 'ok', 'text' => View::t('The directory exists. Write access is not needed because files are not restored.')]];
+        } else {
+            $messages = [['level' => 'ok', 'text' => View::t('The directory exists and is writable.')]];
         }
-        $messages = [['level' => 'ok', 'text' => View::t('The directory exists and is writable.')]];
         if (is_file($real . '/wp-config.php')) {
             $messages[] = ['level' => 'info', 'text' => View::t('The directory contains a WordPress installation; existing files are handled as selected below.')];
         }

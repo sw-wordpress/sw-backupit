@@ -181,3 +181,6 @@ See `docs/implementation-plan.md` and `docs/architecture.md`: NDJSON index (no p
   transfers (restore app of a dev checkout kept in the work dir); download/CLI still stream via ZipStream. S3 multipart state persisted.
   A cancel during the upload stays cancelled (no completion, work dir removed).
 - Tests: ResumableZipWriterTest (4, incl. crash garbage, `unzip -t`), TransferTest (multi-tick build, resume, cancel, cancel during upload).
+- Restore wizard: write access to the target only when files are restored (`targetCheck(..., $restoreFiles)`, live check sends the
+  checkbox state); the form sends a hidden `restore_files=0`, so unchecking **Restore files** works (it was ignored before).
+  Tests: WebWizardTest (read-only target, database only), restore-script.test.ts (checkbox re-check).

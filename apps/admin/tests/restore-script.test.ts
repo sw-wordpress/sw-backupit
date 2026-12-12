@@ -11,6 +11,7 @@ const script = readFileSync(
 function page(target: string, newPath: string): void {
   document.body.innerHTML = `
     <form><input type="hidden" name="csrf" value="c1">
+      <input type="hidden" name="restore_files" value="0"><input type="checkbox" name="restore_files" value="1" checked>
       <label>Target<input name="target" value="${target}" data-check data-t-checking="Checking …"></label>
       <p id="target-check"></p>
       <label>New path<input name="new_path" value="${newPath}" data-follows="target"></label>
@@ -66,6 +67,7 @@ describe('restore wizard settings', () => {
     const output = document.getElementById('target-check')!;
     expect(output.className).toContain('ok');
     expect(output.querySelectorAll('span')).toHaveLength(2);
+    expect((init.body as FormData).get('restore_files')).toBe('1');
 
     // Typing: the new path follows at once, the check runs once after a pause.
     field('target').value = '/srv/new/';
@@ -95,6 +97,19 @@ describe('restore wizard settings', () => {
     vi.advanceTimersByTime(400);
     await flush();
     expect(field('new_path').value).toBe('/custom');
+  });
+
+  it('checks again without write access when files are not restored', async () => {
+    page('/var/www/site', '');
+    const fetchMock = mockFetch(() => ({ ok: true, path: '/var/www/site', messages: [] }));
+    new Function(script)();
+    await flush();
+    const box = document.querySelector<HTMLInputElement>('input[type="checkbox"][name="restore_files"]')!;
+    box.checked = false;
+    box.dispatchEvent(new Event('change'));
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect((fetchMock.mock.calls[1]![1].body as FormData).get('restore_files')).toBe('0');
   });
 
   it('keeps a migration path that differs from the target and survives a failed check', async () => {

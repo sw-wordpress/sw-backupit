@@ -48,6 +48,8 @@
     var output = document.getElementById('target-check');
     var follower = document.querySelector('input[data-follows="target"]');
     var csrfField = target.form ? target.form.querySelector('input[name="csrf"]') : null;
+    // Write access is only required when files are restored: the check follows the checkbox.
+    var filesBox = target.form ? target.form.querySelector('input[type="checkbox"][name="restore_files"]') : null;
     var following = follower !== null && (follower.value === '' || follower.value === target.value);
     var timer = null;
     var sequence = 0;
@@ -70,6 +72,7 @@
       var current = ++sequence;
       var data = new FormData();
       data.append('target', target.value);
+      data.append('restore_files', filesBox && !filesBox.checked ? '0' : '1');
       output.className = 'target-check muted';
       output.textContent = target.getAttribute('data-t-checking') || '…';
       fetch('?a=check_target', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': csrfField ? csrfField.value : '' }, body: data })
@@ -82,6 +85,7 @@
       window.clearTimeout(timer);
       timer = window.setTimeout(check, 350);
     });
+    if (filesBox) { filesBox.addEventListener('change', check); }
     check();
   }
 
