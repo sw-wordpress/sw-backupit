@@ -53,11 +53,17 @@ final class CurlFtpClient
         $size = (int) curl_getinfo($handle, CURLINFO_CONTENT_LENGTH_DOWNLOAD_T);
         $modified = (int) curl_getinfo($handle, CURLINFO_FILETIME_T);
         if ($size < 0) {
-            // Servers without SIZE: the listing of the parent directory has it.
+            // Servers without SIZE: the listing of the parent directory has the size, and decides whether the file exists
+            // (curl 8 reports success for a missing file when the server cannot answer SIZE).
+            $found = false;
             foreach ($this->list(dirname($path)) ?? [] as $entry) {
                 if ($entry['name'] === basename($path) && !$entry['dir']) {
+                    $found = true;
                     $size = $entry['size'] ?? -1;
                 }
+            }
+            if (!$found) {
+                return null;
             }
         }
 
