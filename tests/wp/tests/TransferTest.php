@@ -213,24 +213,32 @@ class TransferTest extends WP_UnitTestCase {
 		$this->assertFileExists( $managed['path'] . '/sw-backupit-recovery-' . $id . '.zip' );
 	}
 
+	/**
+	 * Processes a transfer like a worker tick whose budget is already exhausted: exactly one unit of work (one ZIP entry).
+	 *
+	 * @param string $transfer_id Transfer id.
+	 */
+	private function step_with_exhausted_budget( string $transfer_id ): void {
+		$service = Services::instance()->transfers();
+		$find    = new \ReflectionMethod( $service, 'find' );
+		$process = new \ReflectionMethod( $service, 'process' );
+		$process->invoke( $service, $find->invoke( $service, $transfer_id ), new \SWBackupIt\Core\Support\ResourceBudget( 0.0 ) );
+	}
+
 	public function test_recovery_package_is_built_over_several_ticks_and_resumes(): void {
 		$target  = $this->target( 'Slow host' );
 		$id      = $this->run_profile( $this->profile() )['backup_id'];
-		$service = Services::instance()->transfers();
 		$queued  = $this->request( 'POST', '/backups/' . $id . '/transfer', array( 'target_id' => (int) $target['id'], 'package' => true ) )->get_data();
 		$work    = \SWBackupIt\WordPress\Support\Settings::staging_dir() . '/tmp/transfer-' . $queued['id'];
 		$partial = $work . '/sw-backupit-recovery-' . $id . '.zip.part';
 
-		$service->tick( 0.01 );
-		$this->assertFileExists( $partial, 'the package is still being built after one short tick' );
+		$this->step_with_exhausted_budget( $queued['id'] );
+		$this->assertFileExists( $partial, 'one entry per exhausted budget: the package is still being built' );
 		$this->assertSame( 'running', $this->request( 'GET', '/transfers' )->get_data()[0]['status'] );
 		// A worker killed in the middle of an entry leaves bytes behind the checkpoint; the next tick discards them.
 		file_put_contents( $partial, random_bytes( 4096 ), FILE_APPEND );
-		$ticks = 1;
-		while ( $ticks < 2000 && $service->tick( 0.01 ) ) {
-			++$ticks;
-		}
-		$this->assertGreaterThan( 1, $ticks );
+		$this->step_with_exhausted_budget( $queued['id'] );
+		$this->assertFileExists( $partial, 'resumed after the interruption' );
 		$this->assertSame( 'completed', $this->status_of( $queued['id'] ) );
 		$zip = new ZipArchive();
 		$this->assertTrue( $zip->open( $target['path'] . '/sw-backupit-recovery-' . $id . '.zip', ZipArchive::CHECKCONS ) );
@@ -242,7 +250,7 @@ class TransferTest extends WP_UnitTestCase {
 
 		// Cancelled while building: the work directory with the partial package is removed.
 		$again = $this->request( 'POST', '/backups/' . $id . '/transfer', array( 'target_id' => (int) $target['id'], 'package' => true ) )->get_data();
-		$service->tick( 0.01 );
+		$this->step_with_exhausted_budget( $again['id'] );
 		$this->assertSame( 200, $this->request( 'POST', '/transfers/' . $again['id'] . '/cancel' )->get_status() );
 		$this->assertSame( 'cancelled', wp_list_pluck( $this->finish_transfers(), 'status', 'id' )[ $again['id'] ] );
 		$this->assertDirectoryDoesNotExist( \SWBackupIt\WordPress\Support\Settings::staging_dir() . '/tmp/transfer-' . $again['id'] );
