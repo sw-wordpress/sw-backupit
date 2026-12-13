@@ -19,6 +19,11 @@ Published releases [1.0.0](https://github.com/sw-wordpress/sw-backupit/releases/
 
 - Update the admin development dependency `cross-spawn` to 7.1.0 to fix [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
 - Update the admin development dependencies `cross-spawn` to 7.1.2 and `minimatch` to 11.0.10 to resolve their reported security advisories, including [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) and [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w).
+- Uploads to FTP servers without `SIZE` failed with curl 8: a missing file was reported as existing, so replacing it failed ("server refused the operation").
+
+### Other topics
+
+- Update the shipped libraries guzzlehttp/guzzle (8.7.0) and phpseclib/phpseclib (3.0.59) to fix published security advisories (proxy and URI handling, X.509 URL check).
 
 ## 1.0.1 – 2026-11-25
 
