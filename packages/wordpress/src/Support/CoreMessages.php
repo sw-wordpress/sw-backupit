@@ -20,8 +20,8 @@ final class CoreMessages {
 	 * @param string $message English message produced by the core.
 	 */
 	public static function translate( string $message ): string {
-		// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- runtime lookup of catalog entries declared in catalog().
-		return __( $message, 'sw-backupit' );
+		// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction, WordPress.WP.I18n.NonSingularStringLiteralText -- runtime lookup of catalog entries declared in catalog(); __() takes literal strings only.
+		return translate( $message, 'sw-backupit' );
 	}
 
 	/**

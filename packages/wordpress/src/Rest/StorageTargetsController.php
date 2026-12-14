@@ -115,6 +115,13 @@ final class StorageTargetsController extends BaseController {
 		return $this->save( (int) $request['id'], $request, 200 );
 	}
 
+	/**
+	 * Saves a storage target and answers with its REST representation.
+	 *
+	 * @param int|null         $id      Target ID, null to create one.
+	 * @param \WP_REST_Request $request Request with the target settings.
+	 * @param 200|201          $status  HTTP status of the success response.
+	 */
 	private function save( ?int $id, \WP_REST_Request $request, int $status ): \WP_REST_Response|\WP_Error {
 		try {
 			$saved = $this->services()->storage_targets()->save( $id, $this->body( $request ) );
