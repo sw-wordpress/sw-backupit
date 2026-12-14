@@ -61,7 +61,7 @@ final class WebApp
         $session = $this->auth->session($sessionId);
 
         if ($session === null) {
-            return $action === 'login' && $request->method === 'POST' ? $this->login($request) : new WebResponse(200, View::login('', $this->tokenFileName()));
+            return $action === 'login' && $request->method === 'POST' ? $this->login($request) : $this->loginPage(200, '');
         }
         // Everything below needs a session; every POST also needs the CSRF token.
         if ($request->method === 'POST') {
@@ -78,6 +78,7 @@ final class WebApp
                 $action === 'extracting' => new WebResponse(200, View::extracting($session)),
                 $action === 'extract_tick' && $request->method === 'POST' => $this->extractTick($sessionId, $session),
                 $action === 'backup' => $this->backupPage($request, $session),
+                $action === 'check_target' && $request->method === 'POST' => WebResponse::json($this->targetCheck($request->post('target'), $request->post('restore_files', '1') === '1')),
                 $action === 'preflight' && $request->method === 'POST' => $this->preflight($request, $sessionId, $session),
                 $action === 'start' && $request->method === 'POST' => $this->start($sessionId, $session),
                 $action === 'run' => new WebResponse(200, View::run($session)),
@@ -92,13 +93,16 @@ final class WebApp
 
     private function login(WebRequest $request): WebResponse
     {
-        $result = $this->auth->login($request->post('token'));
+        $password = $this->auth->isPasswordMode();
+        $result = $this->auth->login($request->post($password ? 'password' : 'token'));
         if (!$result['ok']) {
-            $message = $result['retryAfter'] > 0
-                ? View::t('Too many failed attempts. Try again in %d minutes.', (int) ceil($result['retryAfter'] / 60))
-                : View::t('The token is not valid.');
+            $message = match (true) {
+                $result['retryAfter'] > 0 => View::t('Too many failed attempts. Try again in %d minutes.', (int) ceil($result['retryAfter'] / 60)),
+                $password => View::t('The password is not valid.'),
+                default => View::t('The token is not valid.'),
+            };
 
-            return new WebResponse($result['retryAfter'] > 0 ? 429 : 401, View::login($message, $this->tokenFileName()));
+            return $this->loginPage($result['retryAfter'] > 0 ? 429 : 401, $message);
         }
         $response = WebResponse::redirect('?');
         $response->cookies[] = $this->auth->cookie($result['sessionId'], $request->isHttps());
@@ -110,7 +114,12 @@ final class WebApp
     {
         $this->auth->destroy($sessionId);
 
-        return new WebResponse(200, View::login(View::t('You were signed out.'), $this->tokenFileName()));
+        return $this->loginPage(200, View::t('You were signed out.'));
+    }
+
+    private function loginPage(int $status, string $message): WebResponse
+    {
+        return new WebResponse($status, View::login($message, $this->tokenFileName(), $this->auth->isPasswordMode()));
     }
 
     /**
@@ -155,26 +164,13 @@ final class WebApp
      */
     private function plan(WebRequest $request, string $backupId): array
     {
-        $target = rtrim($request->post('target'), '/');
-        $confirm = rtrim($request->post('confirm_target'), '/');
-        $real = $target !== '' && $target[0] === '/' ? realpath($target) : false;
-        if ($real === false || !is_dir($real)) {
-            throw new \SWBackupIt\Core\Exception\ConfigurationException('The target directory must be an existing absolute path.');
+        // The target is entered once; the live check and the preflight page (which names it before the start) confirm it.
+        $restoreFiles = $request->post('restore_files', '1') === '1';
+        $check = $this->targetCheck($request->post('target'), $restoreFiles);
+        if (!$check['ok']) {
+            throw new \SWBackupIt\Core\Exception\ConfigurationException($check['messages'][0]['text']);
         }
-        if ($confirm !== $real) {
-            throw new \SWBackupIt\Core\Exception\ConfigurationException('Type the target path again exactly as shown to confirm it: ' . $real);
-        }
-        $roots = $this->config['allowed_target_roots'] ?? [];
-        if (is_array($roots) && $roots !== []) {
-            $allowed = false;
-            foreach ($roots as $root) {
-                $rootReal = is_string($root) ? realpath($root) : false;
-                $allowed = $allowed || ($rootReal !== false && ($real === $rootReal || str_starts_with($real, $rootReal . '/')));
-            }
-            if (!$allowed) {
-                throw new \SWBackupIt\Core\Exception\ConfigurationException('The target is outside the permitted restore locations.');
-            }
-        }
+        $real = $check['path'];
         $replacements = [];
         $old = trim($request->post('old_url'));
         $new = trim($request->post('new_url'));
@@ -197,20 +193,77 @@ final class WebApp
         if ($restoreDb) {
             $db = [
                 'host' => $request->post('db_host', 'localhost'), 'name' => $request->post('db_name'), 'user' => $request->post('db_user'),
-                'password' => $request->post('db_password'), 'confirm' => $request->post('confirm_db'), 'port' => (int) $request->post('db_port', '3306'),
+                'password' => $request->post('db_password'), 'port' => (int) $request->post('db_port', '3306'),
             ];
-            if ($db['name'] === '' || $db['confirm'] !== $db['name']) {
-                throw new \SWBackupIt\Core\Exception\ConfigurationException('Type the database name twice to confirm the database restore.');
+            if (trim($db['name']) === '') {
+                throw new \SWBackupIt\Core\Exception\ConfigurationException('Enter the name of the target database.');
             }
             new ConnectionConfig($db['host'], $db['name'], $db['user'], $db['password'], $db['port']);
         }
         $prefix = trim($request->post('new_prefix'));
 
         return [
-            'backup_id' => $backupId, 'target' => $real, 'restore_files' => $request->post('restore_files', '1') === '1', 'restore_database' => $restoreDb, 'db' => $db,
+            'backup_id' => $backupId, 'target' => $real, 'restore_files' => $restoreFiles, 'restore_database' => $restoreDb, 'db' => $db,
             'overwrite' => $overwrite->value, 'replacements' => $replacements, 'new_prefix' => $prefix, 'key' => $request->post('key'),
             'path' => array_values(array_filter(array_map('trim', explode("\n", $request->post('paths'))), static fn (string $p): bool => $p !== '')),
         ];
+    }
+
+    /**
+     * Checks a target directory: absolute, existing, inside the permitted locations, separate from the backups and writable.
+     * Used live while typing (check_target) and again before the preflight. Messages are translated.
+     *
+     * @return array{ok: bool, path: string, messages: list<array{level: string, text: string}>}
+     */
+    /**
+     * Checks the target directory (live while typing and again for the plan).
+     *
+     * @param bool $restoreFiles Write access is only needed when files are restored (a database-only restore works on
+     *                           read-only application files, like EnvironmentCheck and RestoreEngine expect).
+     * @return array{ok: bool, path: string, messages: list<array{level: string, text: string}>}
+     */
+    private function targetCheck(string $input, bool $restoreFiles = true): array
+    {
+        $input = trim($input);
+        $fail = static fn (string $text, string $path = ''): array => ['ok' => false, 'path' => $path, 'messages' => [['level' => 'error', 'text' => $text]]];
+        if ($input === '' || $input[0] !== '/' || str_contains($input, "\0")) {
+            return $fail(View::t('Enter the absolute path of the target directory (starting with /).'));
+        }
+        $real = realpath(rtrim($input, '/') === '' ? '/' : rtrim($input, '/'));
+        if ($real === false || !is_dir($real)) {
+            return $fail(View::t('The target directory does not exist.'));
+        }
+        if ($real === '/' || $real === dirname($real)) {
+            return $fail(View::t('Refusing to restore into the filesystem root.'), $real);
+        }
+        $roots = $this->config['allowed_target_roots'] ?? [];
+        if (is_array($roots) && $roots !== []) {
+            $allowed = false;
+            foreach ($roots as $root) {
+                $rootReal = is_string($root) ? realpath($root) : false;
+                $allowed = $allowed || ($rootReal !== false && ($real === $rootReal || str_starts_with($real, $rootReal . '/')));
+            }
+            if (!$allowed) {
+                return $fail(View::t('The target is outside the permitted restore locations.'), $real);
+            }
+        }
+        $backups = realpath((string) ($this->config['backups_dir'] ?? ''));
+        if ($backups !== false && ($real === $backups || str_starts_with($backups . '/', $real . '/') || str_starts_with($real . '/', $backups . '/'))) {
+            return $fail(View::t('The restore target and the backup directory must not contain each other.'), $real);
+        }
+        if (!is_writable($real)) {
+            if ($restoreFiles) {
+                return $fail(View::t('PHP cannot write to the target directory.'), $real);
+            }
+            $messages = [['level' => 'ok', 'text' => View::t('The directory exists. Write access is not needed because files are not restored.')]];
+        } else {
+            $messages = [['level' => 'ok', 'text' => View::t('The directory exists and is writable.')]];
+        }
+        if (is_file($real . '/wp-config.php')) {
+            $messages[] = ['level' => 'info', 'text' => View::t('The directory contains a WordPress installation; existing files are handled as selected below.')];
+        }
+
+        return ['ok' => true, 'path' => $real, 'messages' => $messages];
     }
 
     /**

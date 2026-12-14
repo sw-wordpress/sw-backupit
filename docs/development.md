@@ -87,7 +87,8 @@ PHPUnit scopes (unit, integration, WordPress and e2e suites, merged); unmeasured
 not analysis inputs. The admin UI's `npm run test:coverage` measures every file in `apps/admin/src` (except type-only `src/types/`)
 with V8 and writes `apps/admin/coverage/lcov.info` for SonarQube. CI fails unless line coverage is strictly above 80 % (exactly 80 %
 fails): `tests/coverage/check.php` for the merged PHP Clover report, `apps/admin/scripts/check-coverage.mjs` for the frontend
-(Vitest thresholds alone would accept 80 %).
+(Vitest thresholds alone would accept 80 %). The SPA translation catalogs (`apps/admin/src/i18n/{de,en,fr,it,pl}.ts`) are excluded from
+duplicate detection only, because every language repeats the same keys; they stay analyzed and measured.
 
 ## Conventions
 See `AGENTS.md` and `CODE-STYLE.md`. Gotchas learned the hard way: `wpdb::$field_types` maps columns named `object_id` to `%d` (pass explicit formats);

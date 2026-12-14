@@ -3,6 +3,7 @@ import { handle } from '../dev/mockApi';
 import KeysCard from '../src/features/settings/KeysCard.vue';
 import ScheduleSheet from '../src/features/schedules/ScheduleSheet.vue';
 import DiscoverSheet from '../src/features/storage/DiscoverSheet.vue';
+import RestoreScriptSheet from '../src/features/storage/RestoreScriptSheet.vue';
 import StorageTargetSheet from '../src/features/storage/StorageTargetSheet.vue';
 import type { Schedule, StorageTarget } from '../src/types/api';
 import { mountComponent, requests, settle, setup } from './support/component';
@@ -394,6 +395,77 @@ describe('DiscoverSheet', () => {
     expect(
       requests(fetchMock).some((r) => new RegExp(`storage-targets/${target.id}/discover`).test(r)),
     ).toBe(true);
+    w.unmount();
+  });
+});
+
+type ScriptVm = {
+  password: string;
+  confirm: string;
+  valid: boolean;
+  written: { path: string } | null;
+  serverError: string | null;
+  write: () => Promise<void>;
+  lengthOk: (v: string) => true | string;
+  matchOk: (v: string) => true | string;
+};
+
+describe('RestoreScriptSheet', () => {
+  it('writes the restore script with the password and forgets it afterwards', async () => {
+    const target = get<StorageTarget>('storage-targets')[0]!;
+    const w = mountComponent(RestoreScriptSheet, { modelValue: false, target });
+    await w.setProps({ modelValue: true });
+    await settle();
+    const vm = w.vm as unknown as ScriptVm;
+    expect(vm.lengthOk('short')).toContain('12');
+    vm.password = 'correct horse battery';
+    vm.confirm = 'correct horse';
+    await settle();
+    expect(vm.valid).toBe(false);
+    expect(vm.matchOk('other')).toContain('do not match');
+    await vm.write();
+    expect(bodies(/restore-script$/, 'POST')).toHaveLength(0);
+    vm.confirm = 'correct horse battery';
+    await settle();
+    expect(vm.valid).toBe(true);
+    await vm.write();
+    await settle();
+    expect(bodies(new RegExp(`storage-targets/${target.id}/restore-script$`), 'POST')).toEqual([
+      { password: 'correct horse battery' },
+    ]);
+    expect(vm.written?.path).toBe('backupit-restore.php');
+    expect(vm.password).toBe('');
+    expect(vm.confirm).toBe('');
+    expect(document.querySelector('[data-testid="restore-script-done"]')).not.toBeNull();
+    await w.setProps({ modelValue: false });
+    await w.setProps({ modelValue: true });
+    await settle();
+    expect(vm.written).toBeNull();
+    w.unmount();
+  });
+
+  it('shows the server validation message next to the form', async () => {
+    const target = get<StorageTarget>('storage-targets')[0]!;
+    fetchMock.mockImplementationOnce(
+      async () =>
+        new Response(
+          JSON.stringify({
+            code: 'swbi_invalid_param',
+            message: 'Bad',
+            data: { status: 400, params: { password: 'Too short' } },
+          }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } },
+        ),
+    );
+    const w = mountComponent(RestoreScriptSheet, { modelValue: true, target });
+    await settle();
+    const vm = w.vm as unknown as ScriptVm;
+    vm.password = 'abcdefghijklmn';
+    vm.confirm = 'abcdefghijklmn';
+    await vm.write();
+    await settle();
+    expect(vm.serverError).toBe('Too short');
+    expect(vm.written).toBeNull();
     w.unmount();
   });
 });

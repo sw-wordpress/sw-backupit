@@ -13,6 +13,8 @@ use SWBackupIt\Core\Support\PathGuard;
  * - No token configured / expired / app locked => nothing is possible, nothing about backups is revealed.
  * - A single random token (shown once to the operator) is stored only as SHA-256; compared in constant time; it allows exactly
  *   one login (marker file created exclusively), further logins need a new token.
+ * - Password mode (single-file restore written to a storage target): the password is stored only as SHA-256, compared in
+ *   constant time, allows repeated logins and does not expire; the wizard still locks itself after a finished restore.
  * - Failed logins are rate limited globally (not per IP: proxy headers can be spoofed): 5 failures in 15 minutes lock logins
  *   for the remaining window, successful tokens do not reset the counter.
  * - Sessions: random id in an HttpOnly, SameSite=Strict (Secure on https) cookie, server side state, idle timeout, CSRF token per session.
@@ -35,10 +37,19 @@ final class Auth
 
     public function isEnabled(): bool
     {
+        if ($this->isPasswordMode()) {
+            return preg_match('/^[0-9a-f]{64}$/', (string) $this->config['password_hash']) === 1 && !is_file($this->stateDirectory . '/locked');
+        }
         $hash = $this->config['token_hash'] ?? '';
         $expires = (int) ($this->config['expires_at'] ?? 0);
 
         return is_string($hash) && preg_match('/^[0-9a-f]{64}$/', $hash) === 1 && $expires > time() && !is_file($this->stateDirectory . '/locked');
+    }
+
+    /** Signs in with a password (stored as SHA-256) instead of the one-time token. */
+    public function isPasswordMode(): bool
+    {
+        return ($this->config['auth'] ?? '') === 'password' && is_string($this->config['password_hash'] ?? null);
     }
 
     public function isLocked(): bool
@@ -65,13 +76,18 @@ final class Auth
         if (count($failures) >= self::MAX_FAILURES) {
             return ['ok' => false, 'retryAfter' => max(1, $failures[0] + self::WINDOW - $now), 'sessionId' => ''];
         }
-        $expected = (string) ($this->config['token_hash'] ?? '');
-        if (!$this->isEnabled() || !hash_equals($expected, hash('sha256', trim($token)))) {
+        $password = $this->isPasswordMode();
+        // A password is compared as typed; a token may carry whitespace from copying.
+        $expected = (string) ($this->config[$password ? 'password_hash' : 'token_hash'] ?? '');
+        if (!$this->isEnabled() || !hash_equals($expected, hash('sha256', $password ? $token : trim($token)))) {
             $failures[] = $now;
             AtomicFile::writeJson($file, ['failures' => $failures]);
             usleep(250000);
 
             return ['ok' => false, 'retryAfter' => 0, 'sessionId' => ''];
+        }
+        if ($password) {
+            return ['ok' => true, 'retryAfter' => 0, 'sessionId' => $this->startSession($now)];
         }
         // One-time token: exactly one login per token (exclusive create is atomic, also for parallel requests). The session
         // created by that login stays valid; a new token (WebSetup::initialize) is needed for another login.
@@ -84,10 +100,16 @@ final class Auth
         }
         fwrite($used, gmdate('c') . "\n");
         fclose($used);
+
+        return ['ok' => true, 'retryAfter' => 0, 'sessionId' => $this->startSession($now)];
+    }
+
+    private function startSession(int $now): string
+    {
         $id = bin2hex(random_bytes(32));
         $this->writeSession($id, ['created' => $now, 'last' => $now, 'csrf' => bin2hex(random_bytes(24)), 'data' => []]);
 
-        return ['ok' => true, 'retryAfter' => 0, 'sessionId' => $id];
+        return $id;
     }
 
     /**

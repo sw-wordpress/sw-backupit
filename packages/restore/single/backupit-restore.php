@@ -7,6 +7,8 @@
  *
  * On first use the bundled restore application is extracted into a private, randomly named directory
  * (.backupit-restore-…) and a one-time code is written to backupit-restore-token.php (readable via FTP only).
+ * A copy written to a storage target by the plugin carries the SHA-256 hash of a password instead: then the password
+ * is the sign-in and no token file is written.
  * After a successful restore the script removes its data and replaces itself with a stub.
  *
  * The bootstrap below uses only PHP 7.0 syntax so that older hosts get a readable message instead of a parse error.
@@ -15,6 +17,7 @@
 
 define('SWBI_SINGLE_VERSION', '%%VERSION%%');
 define('SWBI_SINGLE_PAYLOAD_SHA256', '%%PAYLOAD_SHA256%%');
+define('SWBI_SINGLE_PASSWORD_SHA256', '%%PASSWORD_SHA256%%');
 define('SWBI_SINGLE_TOKEN_FILE', 'backupit-restore-token.php');
 
 /** Ends the request with a short, escaped page. Never shows paths, credentials or stack traces. */
@@ -150,9 +153,17 @@ try {
         }
     }
     $tokenFile = $base . '/' . SWBI_SINGLE_TOKEN_FILE;
+    $passwordHash = preg_match('/^[0-9a-f]{64}$/', SWBI_SINGLE_PASSWORD_SHA256) === 1 ? SWBI_SINGLE_PASSWORD_SHA256 : '';
     $config = is_file($app . '/config.php') ? require $app . '/config.php' : null;
-    // A new code when there is none yet, it expired, or the operator deleted the token file to get a new one.
-    if (!is_array($config) || (int) ($config['expires_at'] ?? 0) <= time() || !is_file($tokenFile)) {
+    if ($passwordHash !== '') {
+        // Password sign-in: (re)configure when there is no configuration yet or the script was written with a new password.
+        if (!is_array($config) || !hash_equals($passwordHash, (string) ($config['password_hash'] ?? ''))) {
+            \SWBackupIt\Restore\Web\WebSetup::initializePassword($app, $data . '/backups', $passwordHash, $data . '/state', array($base), $base);
+            $config = require $app . '/config.php';
+        }
+        $tokenFile = '';
+    } elseif (!is_array($config) || (int) ($config['expires_at'] ?? 0) <= time() || !is_file($tokenFile)) {
+        // A new code when there is none yet, it expired, or the operator deleted the token file to get a new one.
         $token = \SWBackupIt\Restore\Web\WebSetup::initialize($app, $data . '/backups', 86400, $data . '/state', array($base), $base);
         $written = file_put_contents($tokenFile, "<?php http_response_code(404); exit; ?>\nsw-backupit restore code (valid 24 hours, one sign-in):\n" . $token . "\n", LOCK_EX);
         if ($written === false) {
