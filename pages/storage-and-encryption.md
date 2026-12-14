@@ -52,3 +52,7 @@ Deleting a key leaves old encrypted backups dependent on an external copy and pr
 ## Find backups after catalog loss
 
 On a configured target, open **Find backups**, select unknown entries and choose **Import**. **Download data into the local staging area** fetches data; without it the backup is only registered in the catalogue. Importing a catalog entry is not a successful restore test. For a standalone recovery from remote storage, use `fetch --with-chain` as described in the [CLI reference](https://github.com/sw-wordpress/sw-backupit/blob/main/docs/wp-cli.md).
+
+## Write the restore script to a target
+
+**Restore script** on a target writes the password protected single-file restore `backupit-restore.php` into its root. See [restore script on a storage target](./backups-and-restore.md#restore-script-on-a-storage-target).

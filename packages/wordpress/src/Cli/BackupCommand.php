@@ -193,6 +193,10 @@ final class BackupCommand {
 	 * [--move]
 	 * : Remove the source copy after the destination copy is verified.
 	 *
+	 * [--package]
+	 * : Write the recovery package (ZIP) of the local copy into the root of the target instead, as an external copy that is
+	 * not registered as a location of the backup. Not combinable with --move.
+	 *
 	 * [--background]
 	 * : Only queue the transfer (WP-Cron or `schedule run-due` executes it).
 	 *
@@ -207,7 +211,8 @@ final class BackupCommand {
 				(string) ( $args[0] ?? '' ),
 				(int) ( $assoc_args['to'] ?? 0 ),
 				null === $from ? null : ( 'local' === $from ? 0 : (int) $from ),
-				isset( $assoc_args['move'] )
+				isset( $assoc_args['move'] ),
+				isset( $assoc_args['package'] )
 			);
 		} catch ( SwbiException $exception ) {
 			\WP_CLI::error( $exception->getMessage() );

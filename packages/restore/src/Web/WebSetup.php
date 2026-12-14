@@ -8,7 +8,7 @@ use SWBackupIt\Core\Exception\ConfigurationException;
 use SWBackupIt\Core\Support\AtomicFile;
 use SWBackupIt\Core\Support\PathGuard;
 
-/** Creates the configuration of the web wizard (token hash, expiry, backups directory). The token itself is never stored. */
+/** Creates the configuration of the web wizard (token or password hash, backups directory). The secret itself is never stored. */
 final class WebSetup
 {
     /**
@@ -17,6 +17,56 @@ final class WebSetup
      */
     public static function initialize(string $appDirectory, string $backupsDirectory, int $ttlSeconds = 3600, ?string $stateDirectory = null, array $targetRoots = [], string $suggestedTarget = '', string $language = ''): string
     {
+        if ($ttlSeconds < 60 || $ttlSeconds > 7 * 86400) {
+            throw new ConfigurationException('The token lifetime must be between 1 minute and 7 days.');
+        }
+        $token = bin2hex(random_bytes(24));
+        self::write($appDirectory, $backupsDirectory, $stateDirectory, [
+            'token_hash' => hash('sha256', $token),
+            'expires_at' => time() + $ttlSeconds,
+        ], $targetRoots, $suggestedTarget, $language);
+
+        return $token;
+    }
+
+    /**
+     * Configures the password sign-in of a single-file restore written to a storage target: the password is known only as
+     * its SHA-256 hash, allows repeated sign-ins (rate limited like the token) and does not expire; the wizard still
+     * locks itself after a finished restore.
+     *
+     * @param list<string> $targetRoots Optional allow list for restore targets.
+     */
+    public static function initializePassword(
+        string $appDirectory,
+        string $backupsDirectory,
+        string $passwordHash,
+        ?string $stateDirectory = null,
+        array $targetRoots = [],
+        string $suggestedTarget = '',
+        string $language = '',
+    ): void {
+        if (preg_match('/^[0-9a-f]{64}$/', $passwordHash) !== 1) {
+            throw new ConfigurationException('The restore password hash is not a SHA-256 value.');
+        }
+        self::write($appDirectory, $backupsDirectory, $stateDirectory, [
+            'auth' => 'password',
+            'password_hash' => $passwordHash,
+        ], $targetRoots, $suggestedTarget, $language);
+    }
+
+    /**
+     * @param array<string, mixed> $credentials
+     * @param list<string> $targetRoots
+     */
+    private static function write(
+        string $appDirectory,
+        string $backupsDirectory,
+        ?string $stateDirectory,
+        array $credentials,
+        array $targetRoots,
+        string $suggestedTarget,
+        string $language,
+    ): void {
         $backups = realpath($backupsDirectory);
         if ($backups === false || !is_dir($backups)) {
             throw new ConfigurationException('The backups directory does not exist.');
@@ -24,13 +74,7 @@ final class WebSetup
         if (!is_dir($appDirectory)) {
             throw new ConfigurationException('The restore application directory does not exist.');
         }
-        if ($ttlSeconds < 60 || $ttlSeconds > 7 * 86400) {
-            throw new ConfigurationException('The token lifetime must be between 1 minute and 7 days.');
-        }
-        $token = bin2hex(random_bytes(24));
-        $config = [
-            'token_hash' => hash('sha256', $token),
-            'expires_at' => time() + $ttlSeconds,
+        $config = $credentials + [
             'backups_dir' => $backups,
             'state_dir' => $stateDirectory ?? self::createStateDirectory(),
             'allowed_target_roots' => $targetRoots,
@@ -38,17 +82,15 @@ final class WebSetup
             'language' => $language,
         ];
         self::protectStateDirectory($config['state_dir']);
-        $php = "<?php\n// Generated. Contains only a token hash, never the token.\nreturn " . var_export($config, true) . ";\n";
+        $php = "<?php\n// Generated. Contains only a token or password hash, never the secret itself.\nreturn " . var_export($config, true) . ";\n";
         AtomicFile::write(rtrim($appDirectory, '/') . '/config.php', $php);
         @chmod(rtrim($appDirectory, '/') . '/config.php', 0600);
-        // A fresh token revokes older sessions and a previous lock.
+        // New credentials revoke older sessions and a previous lock.
         $state = $config['state_dir'];
         AtomicFile::removeTree(PathGuard::resolveBelow($state, 'sessions'));
         @unlink(PathGuard::resolveBelow($state, 'locked'));
         @unlink(PathGuard::resolveBelow($state, 'ratelimit.json'));
         @unlink(PathGuard::resolveBelow($state, 'token-used'));
-
-        return $token;
     }
 
     /** Allocate unpredictable state exclusively; never adopt a pre-created default directory. */

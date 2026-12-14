@@ -179,14 +179,14 @@ describe('TransferDialog', () => {
     await settle(8);
     const vm = w.vm as unknown as {
       targetId: number | null;
-      move: boolean;
+      mode: 'copy' | 'move' | 'package';
       start: () => Promise<void>;
     };
     await vm.start();
     expect(requests(fetchMock).some((r) => /POST .*\/transfer/.test(r))).toBe(false);
     vm.targetId = 2;
     await vm.start();
-    vm.move = true;
+    vm.mode = 'move';
     await vm.start();
     const posts = fetchMock.mock.calls
       .filter((c) => /\/transfer$/.test(String(c[0])) && (c[1] as RequestInit).method === 'POST')
@@ -197,6 +197,66 @@ describe('TransferDialog', () => {
     expect(posts.map((p) => p.move)).toEqual([false, true]);
     expect(posts[0]!.target_id).toBe(2);
     expect(w.emitted('changed')).toBeTruthy();
+    w.unmount();
+  });
+
+  it('writes a recovery package from the local copy to any target', async () => {
+    // The REST API lists the local staging copy as location 0 (the mock data has none).
+    const base = listBackups()[4]!;
+    const local = {
+      target_id: 0,
+      name: 'Local staging',
+      status: 'verified' as const,
+      verified_at: null,
+    };
+    const backup = { ...base, locations: [local, ...base.locations] };
+    const verifiedTarget = backup.locations.find(
+      (l) => l.target_id !== 0 && l.status === 'verified',
+    );
+    const w = mountComponent(TransferDialog, { modelValue: true, backup });
+    await settle(8);
+    const vm = w.vm as unknown as {
+      targetId: number | null;
+      mode: 'copy' | 'move' | 'package';
+      hasLocal: boolean;
+      canStart: boolean;
+      targetOptions: Array<{ value: number; disable: boolean }>;
+      start: () => Promise<void>;
+    };
+    vm.mode = 'package';
+    await settle();
+    expect(vm.hasLocal).toBe(true);
+    if (verifiedTarget) {
+      // A target that already holds the managed copy can still receive the package.
+      expect(vm.targetOptions.some((o) => o.value === verifiedTarget.target_id)).toBe(true);
+    }
+    expect(vm.targetOptions.every((o) => !o.disable)).toBe(true);
+    expect(vm.canStart).toBe(false);
+    vm.targetId = vm.targetOptions[0]!.value;
+    await settle();
+    expect(vm.canStart).toBe(true);
+    expect(buttonByText(/Write recovery package/)).toBeTruthy();
+    await vm.start();
+    await settle();
+    const posts = fetchMock.mock.calls
+      .filter((c) => /\/transfer$/.test(String(c[0])) && (c[1] as RequestInit).method === 'POST')
+      .map((c) => JSON.parse(String((c[1] as RequestInit).body)) as Record<string, unknown>);
+    expect(posts).toEqual([
+      { target_id: vm.targetOptions[0]!.value, source_id: 0, move: false, package: true },
+    ]);
+    w.unmount();
+  });
+
+  it('asks for a local copy before a recovery package can be written', async () => {
+    const backup = { ...listBackups()[5]!, locations: [] };
+    const w = mountComponent(TransferDialog, { modelValue: true, backup });
+    await settle(8);
+    const vm = w.vm as unknown as { mode: string; targetId: number | null; canStart: boolean };
+    vm.mode = 'package';
+    vm.targetId = 2;
+    await settle();
+    expect(vm.canStart).toBe(false);
+    expect(document.body.textContent).toContain('built from the local copy');
     w.unmount();
   });
 

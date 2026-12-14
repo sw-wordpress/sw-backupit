@@ -87,6 +87,8 @@ const json = (body) => ({ contentType: 'application/json', body: JSON.stringify(
   await page.evaluate(() => document.getElementById('swbi-verified-updates-check').disabled = false);
   await page.click('#swbi-verified-updates-check');
   release();
+  // The button was re-enabled by hand above, so wait for the response text, then for the finally() re-enable.
+  await page.waitForFunction(() => document.getElementById('swbi-verified-updates-result').textContent !== 'Checking…');
   await page.waitForFunction(() => !document.getElementById('swbi-verified-updates-check').disabled);
   assert.equal(requests.length, 1, 'single-flight');
   assert.deepEqual(requests[0], { action: 'swbi_check_github_updates', nonce: 'n0nce', manual: '1' });

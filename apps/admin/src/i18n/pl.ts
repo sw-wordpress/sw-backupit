@@ -576,9 +576,17 @@ const pl: Schema = {
       cancel: 'Anuluj transfer',
       progress: 'Postęp transferu',
       withBases: 'kopie bazowe: {n} | kopie bazowe: {n}',
+      package: 'Pakiet odzyskiwania (ZIP)',
+      packageHint:
+        'Zapisuje sw-backupit-recovery-….zip ze wszystkimi kopiami bazowymi w katalogu głównym miejsca docelowego, np. dla skryptu przywracania. To kopia zewnętrzna: nie jest wymieniana jako lokalizacja kopii, nie jest ponownie weryfikowana ani usuwana przez retencję.',
+      packageNoLocal:
+        'Pakiet odzyskiwania jest tworzony z lokalnej kopii. Najpierw pobierz kopię z miejsca docelowego.',
+      startPackage: 'Zapisz pakiet odzyskiwania',
+      packageWritten: 'Pakiet odzyskiwania zapisany.',
       summary: {
         copy: 'Kopiowanie z {source} do {target}',
         move: 'Przenoszenie z {source} do {target}',
+        package: 'Pakiet odzyskiwania z {source} do {target}',
       },
       listTitle: 'Transfery',
     },
@@ -888,6 +896,22 @@ const pl: Schema = {
     deleteConsequence2:
       'Już zapisane kopie zapasowe pozostają na miejscu, ale nie są już zarządzane.',
     deleted: 'Miejsce docelowe usunięte.',
+    restoreScript: {
+      open: 'Skrypt przywracania',
+      title: 'Zapisz skrypt przywracania',
+      intro:
+        'Zapisuje jednoplikowe przywracanie backupit-restore.php w katalogu głównym tego miejsca docelowego. Skopiuj go razem z pakietami odzyskiwania do katalogu WWW nowego serwera i otwórz w przeglądarce.',
+      warning:
+        'Hasło chroni skrypt przywracania. W pliku zapisywany jest wyłącznie jego skrót SHA-256 i nie można go ponownie wyświetlić. Jeśli miejsce docelowe jest dostępne przez WWW, skrypt można tam od razu otworzyć.',
+      password: 'Hasło',
+      passwordHint: 'Co najmniej {n} znaków.',
+      confirm: 'Powtórz hasło',
+      tooShort: 'Hasło musi mieć co najmniej {n} znaków.',
+      mismatch: 'Hasła nie są zgodne.',
+      write: 'Zapisz w miejscu docelowym',
+      written: 'Skrypt przywracania zapisany.',
+      next: 'Zaloguj się do skryptu przywracania tym hasłem. Istniejący plik backupit-restore.php został zastąpiony.',
+    },
     discover: {
       download: 'Pobierz dane do lokalnego katalogu tymczasowego',
       downloadHint: 'Bez tej opcji kopia zapasowa jest tylko rejestrowana w katalogu.',

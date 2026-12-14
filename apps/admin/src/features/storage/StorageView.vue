@@ -16,6 +16,7 @@ import { useNotify } from '@/composables/useNotify';
 import { useLookupsStore } from '@/stores/lookups';
 import type { StorageTarget, StorageTestResult } from '@/types/api';
 import DiscoverSheet from './DiscoverSheet.vue';
+import RestoreScriptSheet from './RestoreScriptSheet.vue';
 import StorageTargetSheet from './StorageTargetSheet.vue';
 
 const { t } = useI18n();
@@ -35,6 +36,8 @@ const sheetOpen = ref(false);
 const editing = ref<StorageTarget | null>(null);
 const discoverOpen = ref(false);
 const discoverTarget = ref<StorageTarget | null>(null);
+const scriptOpen = ref(false);
+const scriptTarget = ref<StorageTarget | null>(null);
 const toDelete = ref<StorageTarget | null>(null);
 const deleteOpen = ref(false);
 const deleting = ref(false);
@@ -55,6 +58,10 @@ function openEdit(tg: StorageTarget): void {
 function openDiscover(tg: StorageTarget): void {
   discoverTarget.value = tg;
   discoverOpen.value = true;
+}
+function openRestoreScript(tg: StorageTarget): void {
+  scriptTarget.value = tg;
+  scriptOpen.value = true;
 }
 function onSaved(): void {
   lookups.invalidate();
@@ -247,6 +254,15 @@ function summary(tg: StorageTarget): string {
                   :label="t('storage.discover.open')"
                   @click="openDiscover(tg)"
                 />
+                <q-btn
+                  v-if="canManage"
+                  flat
+                  no-caps
+                  dense
+                  icon="r_upload_file"
+                  :label="t('storage.restoreScript.open')"
+                  @click="openRestoreScript(tg)"
+                />
                 <span class="swbi-sc__spacer" />
                 <q-btn
                   flat
@@ -295,6 +311,7 @@ function summary(tg: StorageTarget): string {
       :target="discoverTarget"
       @imported="list.load()"
     />
+    <RestoreScriptSheet v-if="scriptTarget" v-model="scriptOpen" :target="scriptTarget" />
     <ConfirmDialog
       v-model="deleteOpen"
       :title="t('storage.deleteTitle')"
