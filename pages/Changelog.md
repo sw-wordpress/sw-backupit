@@ -29,6 +29,7 @@ Published releases [1.0.0](https://github.com/sw-wordpress/sw-backupit/releases/
 
 - Update the shipped libraries guzzlehttp/guzzle (8.7.0) and phpseclib/phpseclib (3.0.59) to fix published security advisories (proxy and URI handling, X.509 URL check).
 - Make the browser test of the update check wait for the server response instead of the re-enabled button, which failed intermittently in CI.
+- SonarQube no longer counts the SPA translation catalogs as duplicated code: each language repeats the same keys by design.
 
 ## 1.0.1 – 2026-11-25
 
