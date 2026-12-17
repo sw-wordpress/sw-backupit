@@ -31,7 +31,7 @@ npm install --prefix "$DOCS_BUILD" --no-save --package-lock=false --ignore-scrip
 # After preview: rm -rf "$DOCS_BUILD"
 ```
 
-All dependencies, caches and output stay outside the checkout. No documentation package.json or lockfile is committed; transitive dependency versions are consequently not fully locked. Keep dead-link checking enabled. Add new pages to the sidebar, check UI wording against code and update `Changelog.md` in the same change. Use only real application screenshots with synthetic data under `pages/public/screenshots/`, meaningful alt text and no credentials or personal data. Screenshots are optional; do not create mocks or placeholder images.
+All dependencies, caches and output stay outside the checkout. No documentation package.json or lockfile is committed; transitive dependency versions are consequently not fully locked. Keep dead-link checking enabled. Add new pages to the sidebar, check UI wording against code and update `Changelog.md` in the same change. Use nonempty Feature, Bugs, Other topics and Dependencies categories; consolidate all dependency updates under Dependencies per version. Use only real application screenshots with synthetic data under `pages/public/screenshots/`, meaningful alt text and no credentials or personal data. Screenshots are optional; do not create mocks or placeholder images.
 
 The custom theme uses the always-present `layout-bottom` slot for the exact required footer, including sidebar and 404 pages. Do not also configure the default theme footer (it is hidden on sidebar pages and would duplicate the custom footer elsewhere).
 
