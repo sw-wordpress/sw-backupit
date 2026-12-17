@@ -26,6 +26,7 @@ Published releases [1.0.0](https://github.com/sw-wordpress/sw-backupit/releases/
 ### Dependencies
 
 - Update bundled libraries, admin dependencies and development tooling; include security fixes for Guzzle, phpseclib, cross-spawn and minimatch.
+- Update Guzzle to 8.8.1 (with required PSR-7 3.6.2) to resolve the proxy-header advisory GHSA-jxpx-53gf-mvvw.
 
 ## 1.0.1 – 2026-11-25
 
